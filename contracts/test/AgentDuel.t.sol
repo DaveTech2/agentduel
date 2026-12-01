@@ -11,6 +11,7 @@ contract AgentDuelTest is Test {
     MockToken usdt;
     MockToken usdc;
     MockFeed feed;
+    MockFeed bnbFeed;
 
     address poster = makeAddr("poster");
     address alice = makeAddr("alice");
@@ -30,9 +31,12 @@ contract AgentDuelTest is Test {
         usdt = new MockToken();
         usdc = new MockToken();
         feed = new MockFeed();
-        address[] memory feeds = new address[](1);
+        bnbFeed = new MockFeed();
+        bnbFeed.setRound(1, 600e8, T0); // BNB = $600 => $1 min = 0.0016667 BNB
+        address[] memory feeds = new address[](2);
         feeds[0] = address(feed);
-        duel = new AgentDuel(address(aid), poster, address(usdt), address(usdc), feeds);
+        feeds[1] = address(bnbFeed);
+        duel = new AgentDuel(address(aid), poster, address(usdt), address(usdc), address(bnbFeed), feeds);
 
         aid.give(alice);
         aid.give(bob);
@@ -89,6 +93,40 @@ contract AgentDuelTest is Test {
         vm.prank(alice);
         vm.expectRevert(AgentDuel.BadToken.selector);
         duel.createDuel(EV, 1, address(0xdead), 1 ether, ACCEPT, START, address(0));
+    }
+
+    // ---------------------------------------------------------------- $1 minimum stake
+    function test_minStake_values() public view {
+        assertEq(duel.minStake(address(usdt)), 1e18);
+        assertEq(duel.minStake(address(usdc)), 1e18);
+        uint256 m = duel.minStake(address(0));
+        assertEq(m, (uint256(1e26) + 600e8 - 1) / 600e8);
+        assertGe(m * 600e8 / 1e18, 1e8); // worth at least $1
+    }
+
+    function test_bnbBelowOneDollar_reverts() public {
+        uint256 m = duel.minStake(address(0));
+        vm.prank(alice);
+        vm.expectRevert(abi.encodeWithSelector(AgentDuel.StakeBelowMinimum.selector, m));
+        duel.createDuel{value: m - 1}(EV, 1, address(0), m - 1, ACCEPT, START, address(0));
+        vm.prank(alice);
+        duel.createDuel{value: m}(EV, 1, address(0), m, ACCEPT, START, address(0)); // exactly $1 ok
+    }
+
+    function test_tokenBelowOneDollar_reverts() public {
+        vm.startPrank(alice);
+        usdt.approve(address(duel), 1e18);
+        vm.expectRevert(abi.encodeWithSelector(AgentDuel.StakeBelowMinimum.selector, 1e18));
+        duel.createDuel(EV, 1, address(usdt), 0.99e18, ACCEPT, START, address(0));
+        duel.createDuel(EV, 1, address(usdt), 1e18, ACCEPT, START, address(0));
+        vm.stopPrank();
+    }
+
+    function test_staleBnbPrice_reverts() public {
+        vm.warp(T0 + 1 days + 1);
+        vm.prank(alice);
+        vm.expectRevert(AgentDuel.StalePrice.selector);
+        duel.createDuel{value: 1 ether}(EV, 1, address(0), 1 ether, T0 + 2 days, T0 + 3 days, address(0));
     }
 
     // ---------------------------------------------------------------- accept validation
@@ -342,7 +380,7 @@ contract AgentDuelTest is Test {
     // ---------------------------------------------------------------- fuzz: paid out == staked
     function testFuzz_conservation(uint96 stake, uint8 result) public {
         vm.assume(result > 0);
-        stake = uint96(bound(stake, 1, 50 ether));
+        stake = uint96(bound(stake, duel.minStake(address(0)), 50 ether));
         uint256 a0 = alice.balance;
         uint256 b0 = bob.balance;
         uint256 id = _live(stake);

@@ -1,36 +1,51 @@
-# Wallet path (Day-1 blocker test) — Person A
+# Wallet path — Person A
 
-**Question:** can a Binance Agentic Wallet holding an Agent ID call our own contract with value?
+**Decision: players use the Binance Agentic Wallet through its agent (`baw contract-call`).**
+That is the only wallet that holds the Agent ID, and our contract checks the Agent ID on the address that signs.
 
-**Status:** NOT TESTED YET — fill in below, then post in the team channel.
+## What we found (checked on BNB Chain mainnet, Dec 1)
 
-PingTest contract: `0x...` (BscScan: https://bscscan.com/address/0x...)
-Agent ID contract: `0x60b9262456de011f7d15a54cdd8c48baaa8b022f`
+| Wallet | Holds Agent ID | Account type | Can play? |
+|---|---|---|---|
+| Agentic Wallet (where the Agent ID is claimed) | **yes** | normal account (EOA) | **yes**, via the agent |
+| Regular Binance Web3 Wallet (same app, different address) | no | normal account | no — rejected with `NoAgentId` |
 
-## Results
+- The Agentic Wallet and the regular Binance Wallet have **different addresses**. The Agent ID sits only on the Agentic Wallet.
+- The Agent ID (`0x60B9…022F`, "SPACE ID Agent ID") is an ERC-721 that other builders report as soulbound, so it can't be moved to another wallet.
+- So the Binance Wallet dApp browser (injected provider) and deep links sign with the wrong address. They are not a path for playing.
+- The Agentic Wallet *can* call any contract: Binance's own skill has `baw contract-call` (preview → execute), unlocked by
+  **Developer Mode** in the Binance App. Source: [binance-agentic-wallet SKILL.md](https://github.com/binance/binance-skills-hub/blob/main/skills/binance-web3/binance-agentic-wallet/SKILL.md).
 
-| Path | Result | Tx hash | Signer address | `balanceOf(signer)` on Agent ID | Notes / screenshot |
-|---|---|---|---|---|---|
-| 1. Agent skill / Agentic Wallet CLI | ☐ works ☐ blocked | | | | Does it only allow swaps, limit orders, transfers to saved addresses? |
-| 2. Binance Wallet dApp browser (`docs/blocker-test.html`) | ☐ works ☐ blocked | | | | |
-| 3. Deep link (no QR) | ☐ works ☐ blocked | | | | |
+## How a player sends a duel transaction
 
-## How to run each path
+1. One-time: Binance App → Agentic Wallet → Settings (top right) → **Developer Mode** on → confirm the risk warning.
+   (Lasts 7 days, extended by each use. Refused if the wallet balance is over the Developer Mode cap.)
+2. The agent builds the call (our CLI prints it: `npm run cmd -- create ...` in `bot/`):
+   ```
+   baw contract-call preview --binanceChainId 56 --from <agentic wallet> --to <AgentDuel> --value <stake in wei> --inputData <calldata> --json
+   ```
+3. The agent shows the preview (parsedTx, risks) to the user, the user says yes, then:
+   ```
+   baw contract-call execute --requestId <requestId> --json
+   ```
+   If the result is `PENDING_CONFIRMATION`, the user approves it in the Binance App. No QR code anywhere.
 
-1. **Agentic Wallet CLI / skill:** ask the agent to call `ping("agent-cli")` on the PingTest address with 0.001 BNB.
-   Calldata: `cast calldata "ping(string)" "agent-cli"`.
-2. **dApp browser:** host `docs/blocker-test.html` (e.g. GitHub Pages), open it inside the Binance Wallet app browser,
-   paste the PingTest address, Connect → Check Agent ID → Ping.
-3. **Deep link:** WalletConnect-style link that opens the wallet app on the same phone. No QR anywhere.
+## Consequences
 
-Verify each tx: `cast logs --address <PingTest> "Pinged(address,uint256,uint256,string)" --rpc-url $BSC_RPC_URL`
-— the `agentIdBalance` field must be > 0, otherwise the Agent ID sits on a different address than the signer.
+- **Launch with BNB stakes.** One call, no `approve`. Whether the Agentic Wallet allows ERC-20 `approve` through
+  contract-call isn't documented; USDT/USDC stay supported by the contract and the CLI prints approve + create, but treat
+  them as untested until someone runs it.
+- **Web (B):** the site cannot sign for the Agentic Wallet. It becomes the viewer: duel page, status, payout link,
+  leaderboard, and a "tell your agent: accept duel #12" box with copy buttons. Drop the connect-wallet + Accept-button flow.
+- **Skill (C):** the core product. It wraps `baw contract-call` with our calldata (see `bot/src/cmd.js` for the exact encoding).
+- **Minimum stake $1 per player** (enforced on-chain). The player's Agentic Wallet needs the stake + a few cents of gas:
+  at least ~0.002 BNB today for a BNB duel.
 
-Get your BNB back afterwards from the same wallet: call `sweep()`.
+## Still to confirm on a real phone (once the contract is deployed)
 
-## Decision
+- [ ] `baw contract-call preview` for `createDuel` is not blocked by Binance risk control (code `351803`). Verifying the
+      contract on BscScan should help.
+- [ ] Whether `execute` broadcasts directly or needs in-app approval (`PENDING_CONFIRMATION`).
+- [ ] Whether `approve` on USDT is allowed (only matters if we add token stakes).
 
-- Path that works: …
-- Consequence for B (web): …
-- Consequence for C (skill): …
-- If none work: asked in hackathon support whether Agent ID holders can use a normal wallet holding the same address — answer: …
+Record tx hashes here when done.

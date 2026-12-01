@@ -19,7 +19,7 @@ contract Deploy is Script {
         feeds[2] = vm.envAddress("FEED_BNB_USD");
 
         vm.startBroadcast(vm.envUint("DEPLOYER_KEY"));
-        duel = new AgentDuel(agentId, poster, usdt, usdc, feeds);
+        duel = new AgentDuel(agentId, poster, usdt, usdc, feeds[2], feeds); // feeds[2] = BNB/USD, used for the $1 minimum
         vm.stopBroadcast();
 
         console.log("AgentDuel deployed at", address(duel));

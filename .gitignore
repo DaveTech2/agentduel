@@ -3,7 +3,5 @@
 node_modules/
 contracts/out/
 contracts/cache/
-contracts/broadcast/*/31337/
-contracts/broadcast/*/97/dry-run/
-contracts/broadcast/*/56/dry-run/
 .DS_Store
+contracts/broadcast/

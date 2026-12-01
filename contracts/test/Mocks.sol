@@ -26,9 +26,16 @@ contract MockFeed {
     }
 
     mapping(uint80 => R) public rounds;
+    uint80 public latest;
 
     function setRound(uint80 id, int256 answer, uint256 updatedAt) external {
         rounds[id] = R(answer, updatedAt);
+        if (id > latest) latest = id;
+    }
+
+    function latestRoundData() external view returns (uint80, int256, uint256, uint256, uint80) {
+        R memory r = rounds[latest];
+        return (latest, r.answer, r.updatedAt, r.updatedAt, latest);
     }
 
     function getRoundData(uint80 id) external view returns (uint80, int256, uint256, uint256, uint80) {

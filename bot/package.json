@@ -8,7 +8,8 @@
   "scripts": {
     "start": "node src/index.js",
     "once": "node src/index.js --once",
-    "dry": "node src/index.js --once --dry-run"
+    "dry": "node src/index.js --once --dry-run",
+    "cmd": "node src/cmd.js"
   },
   "engines": {
     "node": ">=20"
