@@ -1,0 +1,59 @@
+<!doctype html>
+<!-- Day-1 blocker test, Path 2: open this page INSIDE the Binance Wallet app's dApp browser.
+     Host it anywhere static (GitHub Pages / Vercel / `npx serve docs`), paste PingTest's address, tap Ping. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgentDuel wallet path test</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 560px; margin: 24px auto; padding: 0 16px; background:#fff; color:#111; }
+  input, button { font-size: 16px; padding: 10px; width: 100%; box-sizing: border-box; margin: 6px 0; }
+  pre { background:#f3f3f3; padding: 10px; white-space: pre-wrap; word-break: break-all; }
+</style>
+</head>
+<body>
+<h2>Wallet path test (Path 2: dApp browser)</h2>
+<p>Sends <b>0.001 BNB</b> to PingTest.ping("dapp-browser") on BNB Chain mainnet through the injected provider. No QR code.</p>
+<label>PingTest address <input id="addr" placeholder="0x..."></label>
+<button id="connect">1. Connect</button>
+<button id="agent">2. Check Agent ID on signer</button>
+<button id="ping">3. Ping with 0.001 BNB</button>
+<pre id="log">waiting...</pre>
+<script>
+const AGENT_ID = '0x60b9262456de011f7d15a54cdd8c48baaa8b022f';
+// cast calldata "ping(string)" "dapp-browser"
+const PING_DATA = '0x3adb191b0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000c646170702d62726f777365720000000000000000000000000000000000000000';
+let account;
+const log = (...m) => { document.getElementById('log').textContent += '\n' + m.join(' '); };
+const eth = () => { if (!window.ethereum) throw new Error('No injected provider: open this page in the Binance Wallet dApp browser'); return window.ethereum; };
+
+document.getElementById('connect').onclick = async () => {
+  try {
+    const p = eth();
+    [account] = await p.request({ method: 'eth_requestAccounts' });
+    const chain = await p.request({ method: 'eth_chainId' });
+    log('account', account, 'chainId', chain, chain === '0x38' ? '(BSC ok)' : '(NOT BSC - switch to BNB Chain)');
+    if (chain !== '0x38') await p.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0x38' }] });
+  } catch (e) { log('ERROR', e.message || e); }
+};
+
+document.getElementById('agent').onclick = async () => {
+  try {
+    const data = '0x70a08231' + account.slice(2).toLowerCase().padStart(64, '0');
+    const r = await eth().request({ method: 'eth_call', params: [{ to: AGENT_ID, data }, 'latest'] });
+    log('Agent ID balanceOf(signer) =', BigInt(r).toString(), BigInt(r) > 0n ? 'PASS' : 'FAIL - signer has no Agent ID');
+  } catch (e) { log('ERROR', e.message || e); }
+};
+
+document.getElementById('ping').onclick = async () => {
+  try {
+    const to = document.getElementById('addr').value.trim();
+    const hash = await eth().request({ method: 'eth_sendTransaction', params: [{
+      from: account, to, value: '0x' + (10n ** 15n).toString(16), data: PING_DATA }] });
+    log('tx sent:', hash, '\nhttps://bscscan.com/tx/' + hash);
+  } catch (e) { log('ERROR', e.code || '', e.message || e); }
+};
+</script>
+</body>
+</html>
