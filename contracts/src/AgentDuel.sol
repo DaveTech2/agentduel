@@ -222,8 +222,6 @@ contract AgentDuel is ReentrancyGuard {
         id = _create(eventId, myOutcome, token, stake, acceptDeadline, deadline, opponent);
         Packed storage d = _duels[id];
         d.feed = feed;
-        // safe cast: 0 < threshold <= type(int96).max is checked at the top of createPriceDuel
-        // forge-lint: disable-next-line(unsafe-typecast)
         d.threshold = int96(threshold);
         _emitCreated(id);
     }
@@ -253,16 +251,10 @@ contract AgentDuel is ReentrancyGuard {
         d.p1 = msg.sender;
         d.pick1 = myOutcome;
         d.status = Status.Open;
-        // safe cast: acceptDeadline <= eventStart <= type(uint40).max is checked at the top of _create
-        // forge-lint: disable-next-line(unsafe-typecast)
         d.acceptDeadline = uint40(acceptDeadline);
-        // safe cast: acceptDeadline <= eventStart <= type(uint40).max is checked at the top of _create
-        // forge-lint: disable-next-line(unsafe-typecast)
         d.eventStart = uint40(eventStart);
         if (opponent != address(0)) d.opponent = opponent;
         d.token = token;
-        // safe cast: stake <= type(uint96).max is checked at the top of _create
-        // forge-lint: disable-next-line(unsafe-typecast)
         d.stake = uint96(stake);
         d.eventId = eventId;
     }
@@ -344,8 +336,6 @@ contract AgentDuel is ReentrancyGuard {
         if (feedAddr == address(0)) revert WrongDuelType();
         uint256 deadline = d.eventStart;
         if (block.timestamp < deadline) revert TooEarly();
-        // safe cast: intentional: the low 64 bits of a Chainlink proxy roundId are the aggregator's round number
-        // forge-lint: disable-next-line(unsafe-typecast)
         if (uint64(roundId) <= 1) revert WrongRound(); // no provable previous round in this phase
 
         IAggregatorV3 feed = IAggregatorV3(feedAddr);
@@ -452,8 +442,6 @@ contract AgentDuel is ReentrancyGuard {
         (, int256 price,, uint256 updatedAt,) = bnbUsdFeed.latestRoundData();
         if (price <= 0 || block.timestamp > updatedAt + MAX_PRICE_AGE) revert StalePrice();
         // stake[wei] * price[8 dec] / 1e18 >= 1e8   =>  stake >= 1e26 / price  (rounded up)
-        // safe cast: price > 0 is checked just above, so the int256 -> uint256 cast is exact
-        // forge-lint: disable-next-line(unsafe-typecast)
         return (MIN_STAKE_USD * 1e18 + uint256(price) - 1) / uint256(price);
     }
 
