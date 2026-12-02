@@ -29,6 +29,16 @@ forge test --match-contract ForkTest --fork-url https://bsc-dataseed.bnbchain.or
 
 All unit tests and the 4 fork tests must pass. Get a second person (B) to read `src/AgentDuel.sol`.
 
+Bot, end to end, before anything is deployed (local BNB Chain copy, fake players and fake football APIs, no keys):
+
+```powershell
+forge build
+cd ..\bot; npm install; npm run sim
+```
+
+It opens 6 duels (price win, football win, draw, providers disagree, never accepted, no result), fast-forwards time,
+runs the real bot twice and checks every payout. Expect `ALL CHECKS PASSED`.
+
 ## 3. Deploy + verify (chain 56)
 
 ```powershell

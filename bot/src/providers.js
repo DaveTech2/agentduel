@@ -2,6 +2,10 @@
 // for football: outcome 1 = home win, 2 = away win, draw => 255 (NEITHER => refund).
 import { NEITHER } from './abi.js';
 
+// Base URLs are overridable so the simulation (sim/simulate.js) can point the bot at a local fake API.
+const API_FOOTBALL_URL = () => process.env.API_FOOTBALL_URL || 'https://v3.football.api-sports.io';
+const FOOTBALL_DATA_URL = () => process.env.FOOTBALL_DATA_URL || 'https://api.football-data.org/v4';
+
 function footballOutcome(home, away) {
   if (home > away) return 1;
   if (away > home) return 2;
@@ -12,7 +16,7 @@ function footballOutcome(home, away) {
 export async function apiFootball(fixtureId) {
   const key = process.env.API_FOOTBALL_KEY;
   if (!key || !fixtureId) return { final: false, error: 'missing key or id' };
-  const r = await fetch(`https://v3.football.api-sports.io/fixtures?id=${fixtureId}`, {
+  const r = await fetch(`${API_FOOTBALL_URL()}/fixtures?id=${fixtureId}`, {
     headers: { 'x-apisports-key': key },
   });
   if (!r.ok) return { final: false, error: `HTTP ${r.status}` };
@@ -30,7 +34,7 @@ export async function apiFootball(fixtureId) {
 export async function footballData(matchId) {
   const key = process.env.FOOTBALL_DATA_KEY;
   if (!key || !matchId) return { final: false, error: 'missing key or id' };
-  const r = await fetch(`https://api.football-data.org/v4/matches/${matchId}`, {
+  const r = await fetch(`${FOOTBALL_DATA_URL()}/matches/${matchId}`, {
     headers: { 'X-Auth-Token': key },
   });
   if (!r.ok) return { final: false, error: `HTTP ${r.status}` };

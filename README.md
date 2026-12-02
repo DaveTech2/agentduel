@@ -32,6 +32,7 @@ forge script script/Deploy.s.sol --rpc-url $BSC_RPC_URL --broadcast --verify --e
 
 ```bash
 cd bot && npm install && cp .env.example .env   # fill in
+npm run sim     # full end-to-end test on a local BNB Chain copy: no keys, no real money (run `forge build` in contracts/ first)
 npm run dry     # one read-only pass, prints what it would do
 npm start       # loop every POLL_SECONDS
 npm run cmd -- create --from 0xAgentWallet ...   # print the baw contract-call command for an action
