@@ -134,7 +134,8 @@ body {
   }
   /* Yellow glowing tab around a card's main text */
   .glow-tab {
-    @apply inline-block rounded-xl border border-brand/70 bg-brand/10 px-3 py-1.5 font-semibold leading-snug text-ink shadow-[0_0_0_1px_rgba(240,185,11,0.15),0_0_18px_-2px_rgba(240,185,11,0.55)] transition;
+    /* sits on its own full-width row: one straight line, and only wraps if the name is wider than the whole card */
+    @apply inline-block max-w-full align-top rounded-xl border border-brand/70 bg-brand/10 px-3 py-1.5 font-semibold leading-snug text-ink shadow-[0_0_0_1px_rgba(240,185,11,0.15),0_0_18px_-2px_rgba(240,185,11,0.55)] transition;
   }
   .card:hover .glow-tab {
     @apply shadow-[0_0_0_1px_rgba(240,185,11,0.3),0_0_26px_0_rgba(240,185,11,0.75)];
