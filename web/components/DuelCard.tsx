@@ -14,23 +14,23 @@ export function DuelCard({ duel, event, now }: { duel: Duel; event?: CatalogEven
     <Link href={`/duel/${duel.id}`} className="card block transition hover:border-ink/20">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs text-ink/70">Duel #{duel.id.toString()}</p>
+          <p className="text-xs text-ink/85 font-medium">Duel #{duel.id.toString()}</p>
           <p className="mt-2"><span className="glow-tab">{event?.name ?? 'Unknown event'}</span></p>
         </div>
         <StatusBadge status={status} />
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
         <span>
-          <span className="text-ink/70">Stake </span>
+          <span className="text-ink/85 font-medium">Stake </span>
           <b>
             {fmtAmount(duel.stake, t?.decimals ?? 18)} {t?.symbol ?? '?'}
           </b>
         </span>
-        <span className="font-mono text-ink/75">{shortAddr(duel.p1)}</span>
+        <span className="font-mono text-ink/85 font-medium">{shortAddr(duel.p1)}</span>
         <span className="text-gold">backs {outcomeLabel(event, duel.pick1)}</span>
       </div>
       {status === 'waiting' && (
-        <p className="mt-2 text-xs text-ink/70">Accepting closes in {fmtCountdown(duel.acceptDeadline * 1000, now)}</p>
+        <p className="mt-2 text-xs text-ink/85 font-medium">Accepting closes in {fmtCountdown(duel.acceptDeadline * 1000, now)}</p>
       )}
     </Link>
   )

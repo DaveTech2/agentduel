@@ -54,7 +54,7 @@ export function LoginPanel() {
             How it works
           </Link>
         </div>
-        <p className="max-w-sm text-xs text-ink/70">
+        <p className="max-w-sm text-xs text-ink/85 font-medium">
           {hasProvider
             ? 'Binance Wallet app browser, Binance Wallet extension or MetaMask. No QR code, no seed phrase, nothing stored on our side.'
             : 'No wallet in this browser. Open the link inside the Binance Wallet app browser, or use the Binance Wallet extension / MetaMask on desktop.'}
@@ -71,7 +71,7 @@ export function LoginPanel() {
         <button className="btn btn-yellow" onClick={() => switchChain({ chainId: bsc.id })} disabled={switching}>
           {switching ? 'Switching…' : 'Switch to BNB Chain'}
         </button>
-        <p className="text-xs text-ink/70">AgentDuel runs on BNB Chain mainnet.</p>
+        <p className="text-xs text-ink/85 font-medium">AgentDuel runs on BNB Chain mainnet.</p>
       </div>
     )
   }
@@ -85,7 +85,7 @@ export function LoginPanel() {
   if (agentError && !hasAgentId) {
     return (
       <div className="max-w-sm space-y-3">
-        <p className="text-sm text-ink/70">Couldn&apos;t check the Agent ID for {shortAddr(address)}. BNB Chain didn&apos;t answer.</p>
+        <p className="text-sm text-ink/85 font-medium">Couldn&apos;t check the Agent ID for {shortAddr(address)}. BNB Chain didn&apos;t answer.</p>
         <button className="btn btn-ghost" onClick={() => refetch()}>
           Try again
         </button>
@@ -98,7 +98,7 @@ export function LoginPanel() {
     return (
       <div className="max-w-sm space-y-3">
         <span className="pill pill-bad">No Agent ID on {shortAddr(address)}</span>
-        <p className="text-sm text-ink/70">
+        <p className="text-sm text-ink/85 font-medium">
           Only Agent ID holders can play. Claim one in the Binance App (Binance Wallet → Agent ID banner, using an
           Agentic Wallet), then connect with the same address that holds it.
         </p>
@@ -114,7 +114,7 @@ export function LoginPanel() {
     <div className="animate-pop space-y-4">
       <div className="flex items-center gap-2">
         <span className="pill pill-ok">● Agent ID verified</span>
-        <span className="font-mono text-xs text-ink/75">{shortAddr(address)}</span>
+        <span className="font-mono text-xs text-ink/85 font-medium">{shortAddr(address)}</span>
       </div>
       <div className="flex flex-wrap gap-3">
         <Link href="/create" className="btn btn-primary">
