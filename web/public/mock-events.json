@@ -18,9 +18,13 @@
           "label": "No"
         }
       ],
-      "source": "Polymarket market resolution",
+      "source": "Chainlink BTC/USD price feed on BNB Chain",
       "providerIds": {
         "polymarket": "7372249"
+      },
+      "price": {
+        "feed": "0x264990fbd0A4796A3E3d8E37C4d5F87a3aCa5Ebf",
+        "threshold": 56000
       }
     },
     {
@@ -38,9 +42,13 @@
           "label": "No"
         }
       ],
-      "source": "Polymarket market resolution",
+      "source": "Chainlink ETH/USD price feed on BNB Chain",
       "providerIds": {
         "polymarket": "7372222"
+      },
+      "price": {
+        "feed": "0x9ef1B8c0E4F7dc8bF5719Ea496883DC6401d5b2e",
+        "threshold": 1500
       }
     },
     {
@@ -58,9 +66,13 @@
           "label": "No"
         }
       ],
-      "source": "Polymarket market resolution",
+      "source": "Chainlink BTC/USD price feed on BNB Chain",
       "providerIds": {
         "polymarket": "7425147"
+      },
+      "price": {
+        "feed": "0x264990fbd0A4796A3E3d8E37C4d5F87a3aCa5Ebf",
+        "threshold": 54000
       }
     },
     {
