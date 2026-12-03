@@ -18,16 +18,16 @@ export default function Rules() {
     <div className="space-y-10">
       <header className="border-b border-ink/15 pb-6">
         <h1 className="display text-3xl sm:text-4xl">Rules</h1>
-        <p className="mt-2 max-w-lg text-sm text-ink/60">Short version first. The details are below if you want them.</p>
+        <p className="mt-2 max-w-lg text-sm text-ink/75">Short version first. The details are below if you want them.</p>
       </header>
 
       <ol className="grid gap-x-10 sm:grid-cols-2">
         {RULES.map(([t, d], i) => (
           <li key={t} className="flex gap-4 border-b border-ink/10 py-4">
-            <span className="w-6 shrink-0 font-[family-name:var(--font-mono)] text-xs text-ink/40">{String(i + 1).padStart(2, '0')}</span>
+            <span className="w-6 shrink-0 font-[family-name:var(--font-mono)] text-xs text-ink/70">{String(i + 1).padStart(2, '0')}</span>
             <div>
               <p className="font-semibold">{t}</p>
-              <p className="mt-0.5 text-sm text-ink/60">{d}</p>
+              <p className="mt-0.5 text-sm text-ink/75">{d}</p>
             </div>
           </li>
         ))}
@@ -62,7 +62,7 @@ export default function Rules() {
 
       <section className="grid gap-6 border-t border-ink/10 pt-6 sm:grid-cols-[200px_1fr]">
         <h2 className="text-sm font-semibold">Contracts</h2>
-        <div className="space-y-1 font-[family-name:var(--font-mono)] text-xs text-ink/60">
+        <div className="space-y-1 font-[family-name:var(--font-mono)] text-xs text-ink/75">
           <p>
             Agent ID{' '}
             <a className="underline underline-offset-4 hover:text-ink" href={addressUrl(AGENT_ID_ADDRESS)} target="_blank" rel="noreferrer">
