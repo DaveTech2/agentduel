@@ -79,7 +79,7 @@ body {
     @apply font-[family-name:var(--font-display)] font-medium uppercase leading-[1.02] tracking-[-0.03em];
   }
   .eyebrow {
-    @apply text-[10px] font-semibold uppercase tracking-[0.2em] text-ink/50;
+    @apply text-[10px] font-semibold uppercase tracking-[0.2em] text-ink/70;
   }
   .btn {
     @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.12em] transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40;
@@ -103,7 +103,7 @@ body {
     @apply rounded-2xl border border-ink/10 bg-panel/80 p-4 shadow-[0_1px_0_rgba(255,255,255,0.8)_inset,0_20px_40px_-30px_rgba(11,14,17,0.35)] dark:shadow-[0_1px_0_rgba(255,255,255,0.04)_inset,0_20px_40px_-30px_rgba(0,0,0,0.8)] backdrop-blur sm:p-5;
   }
   .label {
-    @apply mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-ink/50;
+    @apply mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-ink/70;
   }
   .input {
     @apply w-full rounded-xl border border-ink/15 bg-panel-2 px-3.5 py-2.5 text-sm outline-none transition focus:border-ink focus:bg-white;
@@ -124,10 +124,10 @@ body {
     @apply bg-ink text-brand dark:bg-brand dark:text-black;
   }
   .pill-muted {
-    @apply bg-ink/[0.06] text-ink/60;
+    @apply bg-ink/[0.06] text-ink/75;
   }
   .chip {
-    @apply rounded-full border border-ink/15 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-ink/60 transition hover:border-ink hover:text-ink;
+    @apply rounded-full border border-ink/15 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-ink/75 transition hover:border-ink hover:text-ink;
   }
   .chip-on {
     @apply border-ink bg-ink text-paper hover:text-paper dark:border-brand dark:bg-brand dark:text-black;
