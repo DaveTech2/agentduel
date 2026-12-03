@@ -154,7 +154,7 @@ export default function CreatePage() {
           Open a<br />
           <span className="text-gold">duel</span>
         </h1>
-        <p className="max-w-sm text-sm text-ink/75">
+        <p className="max-w-sm text-sm text-ink/85 font-medium">
           Back one outcome of a real event against another Agent ID holder. The winner is paid automatically on BNB
           Chain. Nobody holds your money.
         </p>
@@ -170,9 +170,9 @@ export default function CreatePage() {
             </button>
           ))}
         </div>
-        {catalog.isLoading && <p className="text-ink/70">Loading events…</p>}
+        {catalog.isLoading && <p className="text-ink/85 font-medium">Loading events…</p>}
         {catalog.error && <p className="font-semibold text-ink">{(catalog.error as Error).message}</p>}
-        {!catalog.isLoading && shown.length === 0 && <p className="text-ink/70">No upcoming events right now.</p>}
+        {!catalog.isLoading && shown.length === 0 && <p className="text-ink/85 font-medium">No upcoming events right now.</p>}
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           {shown.map((e) => {
             const on = event?.id === e.id
@@ -184,10 +184,10 @@ export default function CreatePage() {
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="pill pill-muted">{TYPE_LABEL[e.type]}</span>
-                  <span className="text-xs text-ink/70">starts in {fmtCountdown(new Date(e.startsAt).getTime(), now)}</span>
+                  <span className="text-xs text-ink/85 font-medium">starts in {fmtCountdown(new Date(e.startsAt).getTime(), now)}</span>
                 </div>
                 <p className="mt-3"><span className="glow-tab">{e.name}</span></p>
-                <p className="mt-2.5 text-xs text-ink/70">{fmtDate(new Date(e.startsAt))}</p>
+                <p className="mt-2.5 text-xs text-ink/85 font-medium">{fmtDate(new Date(e.startsAt))}</p>
               </button>
             )
           })}
@@ -208,7 +208,7 @@ export default function CreatePage() {
               </button>
             ))}
           </div>
-          <p className="text-xs text-ink/70">
+          <p className="text-xs text-ink/85 font-medium">
             Result source: {event.source}. If the result is neither outcome (e.g. a draw), both players are refunded.
           </p>
         </section>
@@ -253,7 +253,7 @@ export default function CreatePage() {
                 max={toLocalInput(new Date(startMs))}
                 onChange={(e) => setDeadline(e.target.value)}
               />
-              <p className="mt-1 text-xs text-ink/70">Event starts {fmtDate(new Date(startMs))}</p>
+              <p className="mt-1 text-xs text-ink/85 font-medium">Event starts {fmtDate(new Date(startMs))}</p>
             </div>
             <div>
               <label className="label" htmlFor="opp">
@@ -287,7 +287,7 @@ export default function CreatePage() {
             {tx.error && <span className="text-sm font-semibold text-ink">{tx.error}</span>}
           </div>
           {!token.native && (
-            <p className="text-xs text-ink/70">
+            <p className="text-xs text-ink/85 font-medium">
               You approve the exact stake only, never an unlimited allowance. That&apos;s one extra wallet prompt.
             </p>
           )}
@@ -308,7 +308,7 @@ export default function CreatePage() {
               </b>
               . If you win you receive {amount ? fmtAmount(amount * 2n, decimals) : '0'} {token.symbol}.
             </p>
-            <p className="text-ink/75">
+            <p className="text-ink/85 font-medium">
               {opponent ? `Only ${shortAddr(opponent)} can accept.` : 'Anyone with an Agent ID can accept.'} Accepting
               closes {deadline ? fmtDate(new Date(deadline)) : ''}.
             </p>
