@@ -14,7 +14,8 @@ export type CatalogEvent = {
   outcomes: { code: number; label: string }[]
   source: string
   providerIds?: Record<string, string>
-  price?: { feed: string; threshold: string }
+  /** Price events: Chainlink feed address and threshold in USD; startsAt is the price deadline. */
+  price?: { feed: string; threshold: string | number }
 }
 
 export type Catalog = { version: number; updatedAt: string; events: CatalogEvent[] }
