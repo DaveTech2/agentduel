@@ -3,17 +3,21 @@
 import Link from 'next/link'
 import { useParams, useSearchParams } from 'next/navigation'
 import { Suspense, useEffect, useState } from 'react'
-import { zeroAddress, type Address } from 'viem'
+import { formatUnits, isAddress, zeroAddress, type Address } from 'viem'
 import { bsc } from 'viem/chains'
-import { usePublicClient, useWriteContract } from 'wagmi'
+import { useAccount, usePublicClient, useWriteContract } from 'wagmi'
+import { AgentCommandBox } from '@/components/AgentCommandBox'
 import { AgentIdGate } from '@/components/AgentIdBadge'
+import { PriceTicker } from '@/components/PriceTicker'
 import { StatusBadge } from '@/components/StatusBadge'
 import { TermsModal } from '@/components/TermsModal'
 import { useAgentId } from '@/hooks/useAgentId'
+import { useMe } from '@/hooks/useMe'
 import { useDuel, usePayoutTx, useResult } from '@/hooks/useDuels'
 import { useNow } from '@/hooks/useNow'
 import { STEP_LABEL, useStakeTx } from '@/hooks/useStakeTx'
 import { agentDuelAbi } from '@/lib/abi'
+import { acceptData, cancelCall, withStake } from '@/lib/agentCmd'
 import { outcomeLabel, useEventLookup } from '@/lib/catalog'
 import { addressUrl, DUEL_ADDRESS, PREVIEW, STALE_AFTER_SEC, txUrl } from '@/lib/config'
 import { isOpenSeat, isPriceDuel, RESULT_NEITHER, viewStatus, winnerOf, winningPick } from '@/lib/duel'
@@ -49,7 +53,8 @@ function DuelPage() {
   const settled = status === 'paid' || status === 'refunded'
   const payout = usePayoutTx(id, settled, () => void refetch())
 
-  const { address, isConnected, hasAgentId } = useAgentId()
+  const { isConnected, hasAgentId } = useAgentId()
+  const { address } = useMe()
   const tx = useStakeTx()
   const [pick2, setPick2] = useState<number | null>(null)
   const [showTerms, setShowTerms] = useState(false)
@@ -82,6 +87,16 @@ function DuelPage() {
   const canAcceptHere = status === 'waiting' && !isP1 && (!reservedFor || isReservedMe)
   const winner: Address | null = (payout && 'winner' in payout && payout.winner) || winnerOf(duel, result)
   const price = isPriceDuel(duel)
+  // Live price: the duel's own feed, or (preview / older catalog) the event's.
+  const feed: Address | undefined = price
+    ? duel.feed
+    : event?.price && isAddress(event.price.feed)
+      ? (event.price.feed as Address)
+      : undefined
+  const target = price ? Number(formatUnits(duel.threshold < 0n ? 0n : duel.threshold, 8)) : Number(event?.price?.threshold ?? 0)
+  const symbol = t?.symbol ?? 'tokens'
+  const acceptCalls =
+    pick2 !== null ? withStake(duel.token, duel.stake, symbol, acceptData(duel.id, pick2), `Accept duel #${duel.id}: back "${outcomeLabel(event, pick2)}" with ${stakeStr}`) : []
 
   async function accept() {
     setShowTerms(false)
@@ -171,6 +186,13 @@ function DuelPage() {
             The creator&apos;s {stakeStr} is still in the contract. Anyone can send it back to them below.
           </p>
           <CancelAction duelId={duel.id} label="Return the stake to the creator" onDone={refetch} />
+          <div className="mt-4 text-left">
+            <AgentCommandBox
+              title="Or send it with your agent"
+              summary={`Return the stake of expired AgentDuel duel #${duel.id} to its creator.`}
+              calls={[cancelCall(duel.id)]}
+            />
+          </div>
         </div>
       )}
       {status === 'cancelled' && (
@@ -214,6 +236,8 @@ function DuelPage() {
           />
         )}
       </div>
+
+      {feed && target > 0 && !settled && status !== 'cancelled' && <PriceTicker feed={feed} threshold={target} />}
 
       {/* Timing */}
       <div className="card grid gap-3 text-sm sm:grid-cols-3">
@@ -261,6 +285,18 @@ function DuelPage() {
               ))}
             </div>
           )}
+          <AgentCommandBox
+            summary={`Accept AgentDuel duel #${duel.id} on "${event?.name ?? 'this event'}": I back "${outcomeLabel(event, pick2 ?? undefined)}" with ${stakeStr}.`}
+            calls={acceptCalls}
+            blocker={
+              reservedFor && !isReservedMe
+                ? `Only ${shortAddr(reservedFor)} can accept this duel.`
+                : pick2 === null
+                  ? 'Pick your side above to get the commands.'
+                  : null
+            }
+          />
+          <p className="label pt-2">Or with a connected wallet that holds the Agent ID</p>
           <AgentIdGate />
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <button
@@ -281,6 +317,13 @@ function DuelPage() {
           <p className="text-sm text-ink/85 font-medium">Changed your mind? While nobody has accepted, you can cancel and get your {stakeStr} back.</p>
           <CancelAction duelId={duel.id} label="Cancel duel" onDone={refetch} />
         </div>
+      )}
+      {status === 'waiting' && isP1 && (
+        <AgentCommandBox
+          title="Cancel with your agent"
+          summary={`Cancel my AgentDuel duel #${duel.id} and send my ${stakeStr} back to me.`}
+          calls={[cancelCall(duel.id)]}
+        />
       )}
 
       {(status === 'waiting' || isP1) && (
@@ -420,9 +463,10 @@ function SettleActions({ duelId, resultPosted, staleReady, onDone }: { duelId: b
 function CancelAction({ duelId, label, onDone }: { duelId: bigint; label: string; onDone: () => Promise<void> }) {
   const client = usePublicClient({ chainId: bsc.id })
   const { writeContractAsync } = useWriteContract()
+  const { isConnected } = useAccount()
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
-  if (PREVIEW) return null
+  if (PREVIEW || !isConnected) return null
 
   async function go() {
     setBusy(true)
