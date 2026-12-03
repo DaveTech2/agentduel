@@ -34,3 +34,16 @@ export const addressUrl = (a: string) => `${BSCSCAN}/address/${a}`
 export const DEFAULT_DEADLINE_BUFFER_MIN = 10
 /** refundStale is allowed this long after the event with no result. */
 export const STALE_AFTER_SEC = 48 * 60 * 60
+
+/** Chainlink USD feeds on BNB Chain (8 decimals). Price duels may only use these. */
+export const FEEDS: Record<string, { symbol: string; address: string }> = {
+  '0x264990fbd0a4796a3e3d8e37c4d5f87a3aca5ebf': { symbol: 'BTC', address: '0x264990fbd0A4796A3E3d8E37C4d5F87a3aCa5Ebf' },
+  '0x9ef1b8c0e4f7dc8bf5719ea496883dc6401d5b2e': { symbol: 'ETH', address: '0x9ef1B8c0E4F7dc8bF5719Ea496883DC6401d5b2e' },
+  '0x0567f2323251f0aab15c8dfb1967e4e8a7d42aee': { symbol: 'BNB', address: '0x0567F2323251f0Aab15c8dFb1967E4e8A7D42aeE' },
+}
+export const feedSymbol = (feed?: string) => (feed ? FEEDS[feed.toLowerCase()]?.symbol : undefined)
+
+/** Public site address, for share links and preview images. */
+export const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'http://localhost:3000')
