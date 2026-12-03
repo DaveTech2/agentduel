@@ -30,7 +30,7 @@ export default function LobbyPage() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="display text-4xl sm:text-5xl">Lobby</h1>
-          <p className="mt-1 text-ink/60">Open duels anyone with an Agent ID can accept.</p>
+          <p className="mt-1 text-ink/75">Open duels anyone with an Agent ID can accept.</p>
         </div>
         <Link href="/create" className="btn btn-primary">
           Open a duel
@@ -57,10 +57,10 @@ export default function LobbyPage() {
         ))}
       </div>
 
-      {duels.isLoading && <p className="text-ink/50">Loading duels…</p>}
+      {duels.isLoading && <p className="text-ink/70">Loading duels…</p>}
       {duels.error && <p className="font-semibold text-ink">{errMsg(duels.error)}</p>}
       {!duels.isLoading && list.length === 0 && (
-        <div className="card text-center text-ink/60">
+        <div className="card text-center text-ink/75">
           Nothing here yet.{' '}
           <Link href="/create" className="underline">
             Open the first one
