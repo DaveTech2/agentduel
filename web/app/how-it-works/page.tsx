@@ -5,7 +5,7 @@ import { TERMS_LINES } from '@/lib/terms'
 export const metadata = { title: 'Rules · AgentDuel' }
 
 const RULES = [
-  ['You need an Agent ID', 'Connect the wallet that holds it. That wallet is your account.'],
+  ['You need an Agent ID', 'It lives on your Binance Agentic Wallet. Paste that address here, then copy the ready-made message into your agent to stake.'],
   ['Pick a side', 'Choose an event and the outcome you think will happen.'],
   ['Match the stake', 'Your opponent puts in the same amount on the other side.'],
   ['Winner takes both', 'The contract sends the full pot to the winner, usually within minutes.'],
