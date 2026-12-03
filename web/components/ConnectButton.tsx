@@ -9,11 +9,12 @@ import { shortAddr } from '@/lib/format'
 export function ConnectButton() {
   const { address, isConnected } = useAccount()
   const chainId = useChainId()
-  const { connect, connectors, isPending, error } = useConnect()
+  const { connect, connectors, isPending, error, reset } = useConnect()
   const { disconnect } = useDisconnect()
   const { switchChain, isPending: switching } = useSwitchChain()
   const [hasProvider, setHasProvider] = useState(true)
   const [showHelp, setShowHelp] = useState(false)
+  const [copied, setCopied] = useState(false)
 
   useEffect(() => {
     setHasProvider(typeof window !== 'undefined' && !!(window as unknown as { ethereum?: unknown }).ethereum)
@@ -48,7 +49,17 @@ export function ConnectButton() {
         {isPending ? 'Connecting…' : 'Connect wallet'}
       </button>
       {(showHelp || error) && (
-        <div className="absolute right-0 z-50 mt-2 w-72 rounded-xl border border-ink/10 bg-panel p-4 text-sm shadow-xl">
+        <div className="absolute right-0 z-50 mt-2 w-72 rounded-xl border border-ink/10 bg-panel p-4 pr-9 text-sm shadow-xl">
+          <button
+            className="absolute right-2 top-2 grid h-6 w-6 place-items-center rounded-full text-ink/50 hover:text-ink"
+            aria-label="Close"
+            onClick={() => {
+              setShowHelp(false)
+              reset()
+            }}
+          >
+            ×
+          </button>
           {error ? (
             <p className="font-semibold text-ink">{error.message.split('\n')[0]}</p>
           ) : (
@@ -60,9 +71,13 @@ export function ConnectButton() {
               </p>
               <button
                 className="btn btn-ghost mt-3 w-full"
-                onClick={() => navigator.clipboard?.writeText(window.location.href)}
+                onClick={() => {
+                  navigator.clipboard?.writeText(window.location.href)
+                  setCopied(true)
+                  setTimeout(() => setCopied(false), 1500)
+                }}
               >
-                Copy page link
+                {copied ? 'Link copied ✓' : 'Copy page link'}
               </button>
             </>
           )}

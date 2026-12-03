@@ -12,7 +12,7 @@ import { shortAddr } from '@/lib/format'
  * Nothing is stored on a server; "logged in" just means a verified wallet is connected.
  */
 export function LoginPanel() {
-  const { address, isConnected, isLoading, hasAgentId } = useAgentId()
+  const { address, isConnected, isLoading, hasAgentId, error: agentError, refetch } = useAgentId()
   const chainId = useChainId()
   const { connect, connectors, isPending, error } = useConnect()
   const { disconnect } = useDisconnect()
@@ -44,6 +44,7 @@ export function LoginPanel() {
               onClick={() => {
                 navigator.clipboard?.writeText(window.location.href)
                 setCopied(true)
+                setTimeout(() => setCopied(false), 1500)
               }}
             >
               {copied ? 'Link copied ✓' : 'Copy link for Binance Wallet'}
@@ -78,6 +79,18 @@ export function LoginPanel() {
   // 3. checking
   if (isLoading) {
     return <p className="eyebrow animate-pulse">Checking Agent ID for {shortAddr(address)}…</p>
+  }
+
+  // 3b. the check itself failed (RPC down, network blip): don't claim there is no Agent ID
+  if (agentError && !hasAgentId) {
+    return (
+      <div className="max-w-sm space-y-3">
+        <p className="text-sm text-ink/70">Couldn&apos;t check the Agent ID for {shortAddr(address)}. BNB Chain didn&apos;t answer.</p>
+        <button className="btn btn-ghost" onClick={() => refetch()}>
+          Try again
+        </button>
+      </div>
+    )
   }
 
   // 4. no Agent ID

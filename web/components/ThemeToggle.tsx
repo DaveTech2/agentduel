@@ -8,7 +8,9 @@ export function ThemeToggle() {
   const [mode, setMode] = useState<Mode | null>(null)
 
   useEffect(() => {
-    setMode(document.documentElement.classList.contains('dark') ? 'dark' : 'light')
+    const dark = document.documentElement.classList.contains('dark')
+    setMode(dark ? 'dark' : 'light')
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0b0e11' : '#f3f3f1')
   }, [])
 
   function toggle() {
