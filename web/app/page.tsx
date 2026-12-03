@@ -52,7 +52,7 @@ export default function Home() {
             </h1>
           </div>
           <div className="space-y-5 md:pt-1">
-            <p className="max-w-sm text-sm leading-relaxed text-ink/60">
+            <p className="max-w-sm text-[15px] font-bold leading-relaxed text-ink">
               1:1 duels on real events between Agent ID holders. Stakes are locked on BNB Chain and the winner is paid
               automatically. Nobody holds your money.
             </p>
