@@ -5,12 +5,16 @@ import { useMemo, useState } from 'react'
 import { decodeEventLog, erc20Abi, hexToBigInt, isAddress, parseUnits, zeroAddress, type Address, type TransactionReceipt } from 'viem'
 import { bsc } from 'viem/chains'
 import { useReadContract } from 'wagmi'
+import { AgentCommandBox } from '@/components/AgentCommandBox'
 import { AgentIdGate } from '@/components/AgentIdBadge'
+import { PriceTicker } from '@/components/PriceTicker'
 import { TermsModal } from '@/components/TermsModal'
 import { useAgentId } from '@/hooks/useAgentId'
+import { useMe } from '@/hooks/useMe'
 import { useNow } from '@/hooks/useNow'
 import { STEP_LABEL, useStakeTx } from '@/hooks/useStakeTx'
 import { agentDuelAbi } from '@/lib/abi'
+import { createData, withStake } from '@/lib/agentCmd'
 import { eventIdOf, TYPE_LABEL, useCatalog, type CatalogEvent, type EventType } from '@/lib/catalog'
 import { DEFAULT_DEADLINE_BUFFER_MIN, DUEL_ADDRESS, PREVIEW, STAKE_CAPS } from '@/lib/config'
 import { fmtAmount, fmtCountdown, fmtDate, shortAddr, toLocalInput } from '@/lib/format'
@@ -35,7 +39,8 @@ export default function CreatePage() {
   const router = useRouter()
   const now = useNow(30_000)
   const catalog = useCatalog()
-  const { address, isConnected, hasAgentId } = useAgentId()
+  const { isConnected, hasAgentId } = useAgentId()
+  const { address } = useMe()
   const tx = useStakeTx()
 
   const [typeFilter, setTypeFilter] = useState<EventType | 'all'>('all')
@@ -147,6 +152,36 @@ export default function CreatePage() {
 
   const outcomeText = event?.outcomes.find((o) => o.code === outcome)?.label
 
+  // Same duel, as Agentic Wallet commands.
+  let priceArgs: { feed: Address; threshold: bigint } | undefined
+  try {
+    priceArgs =
+      event?.price && isAddress(event.price.feed)
+        ? { feed: event.price.feed as Address, threshold: parseUnits(String(event.price.threshold), 8) }
+        : undefined
+  } catch {
+    priceArgs = undefined
+  }
+  const agentCalls =
+    ready && event && outcome !== null && amount
+      ? withStake(
+          token.address,
+          amount,
+          token.symbol,
+          createData({
+            eventId: eventIdOf(event.id),
+            outcome,
+            token: token.address,
+            amount,
+            acceptBy: BigInt(Math.floor(deadlineMs / 1000)),
+            start: BigInt(Math.floor(startMs / 1000)),
+            opponent: opponent && isAddress(opponent) ? (opponent as Address) : zeroAddress,
+            price: priceArgs,
+          }),
+          `Open the duel: back "${outcomeText}" with ${stake} ${token.symbol}`,
+        )
+      : []
+
   return (
     <div className="space-y-7">
       <section className="grid gap-4 border-b border-ink/15 pb-6 md:grid-cols-[1.2fr_1fr] md:items-end">
@@ -188,6 +223,11 @@ export default function CreatePage() {
                 </div>
                 <p className="mt-3"><span className="glow-tab" title={e.name}>{e.name}</span></p>
                 <p className="mt-2.5 text-xs text-ink/85 font-medium">{fmtDate(new Date(e.startsAt))}</p>
+                {e.price && isAddress(e.price.feed) && (
+                  <p className="mt-1.5">
+                    <PriceTicker feed={e.price.feed as Address} threshold={Number(e.price.threshold)} compact />
+                  </p>
+                )}
               </button>
             )
           })}
@@ -208,6 +248,9 @@ export default function CreatePage() {
               </button>
             ))}
           </div>
+          {event.price && isAddress(event.price.feed) && (
+            <PriceTicker feed={event.price.feed as Address} threshold={Number(event.price.threshold)} />
+          )}
           <p className="text-xs text-ink/85 font-medium">
             Result source: {event.source}. If the result is neither outcome (e.g. a draw), both players are refunded.
           </p>
@@ -286,6 +329,11 @@ export default function CreatePage() {
             {tx.busy && <span className="text-sm text-gold">{STEP_LABEL[tx.step]}</span>}
             {tx.error && <span className="text-sm font-semibold text-ink">{tx.error}</span>}
           </div>
+          <AgentCommandBox
+            summary={`Open an AgentDuel duel on "${event.name}": I back "${outcomeText ?? ''}" with ${stake || '…'} ${token.symbol}.`}
+            calls={agentCalls}
+            blocker={ready ? null : errors[0] ?? 'Enter your stake to get the commands.'}
+          />
           {!token.native && (
             <p className="text-xs text-ink/85 font-medium">
               You approve the exact stake only, never an unlimited allowance. That&apos;s one extra wallet prompt.
