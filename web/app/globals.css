@@ -1,0 +1,251 @@
+@import 'tailwindcss';
+
+/*
+ * Look: light, minimal, thin lines, wide uppercase type, pill buttons, one warm glow.
+ * Palette: Binance yellow + black + white.
+ */
+/* Class-based dark mode: <html class="dark"> */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Theme values flip here; utilities (text-ink, bg-panel, …) follow automatically. */
+:root {
+  --ink: #0b0e11;      /* main text / primary fills */
+  --paper: #ffffff;    /* text on ink fills */
+  --mist: #f3f3f1;     /* page */
+  --panel: #ffffff;    /* cards */
+  --panel-2: #f7f7f5;  /* inputs */
+  --gold: #f0b90b;     /* Binance yellow, same everywhere */
+  --bg-a: #f6f6f4;
+  --bg-b: #e9e9e6;
+  --glow: rgba(240, 185, 11, 0.16);
+  color-scheme: light;
+}
+
+.dark {
+  --ink: #eaecef;
+  --paper: #0b0e11;
+  --mist: #0b0e11;
+  --panel: #181a20;
+  --panel-2: #1e2329;
+  --gold: #f0b90b;
+  --bg-a: #0f1216;
+  --bg-b: #0b0e11;
+  --glow: rgba(240, 185, 11, 0.12);
+  color-scheme: dark;
+}
+
+/* Palette: Binance yellow + black + white */
+@theme inline {
+  --color-brand: #f0b90b;
+  --color-brand-2: #f0b90b; /* one yellow only */
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --color-mist: var(--mist);
+  --color-panel: var(--panel);
+  --color-panel-2: var(--panel-2);
+  --color-gold: var(--gold);
+
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display-face), var(--font-body), ui-sans-serif, sans-serif;
+  --font-mono: var(--font-mono-face), ui-monospace, SFMono-Regular, monospace;
+}
+
+html {
+  font-feature-settings: 'ss01', 'cv11';
+  -webkit-text-size-adjust: 100%;
+}
+
+html,
+body {
+  background: var(--mist);
+  color: var(--ink);
+}
+
+body {
+  background-image:
+    radial-gradient(60rem 28rem at 50% 110%, var(--glow), transparent 65%),
+    linear-gradient(180deg, var(--bg-a) 0%, var(--bg-b) 100%);
+  background-attachment: fixed;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+::selection {
+  background: var(--color-brand);
+  color: #000;
+}
+
+@layer components {
+  .display {
+    @apply font-[family-name:var(--font-display)] font-medium uppercase leading-[1.02] tracking-[-0.03em];
+  }
+  .eyebrow {
+    @apply text-[10px] font-semibold uppercase tracking-[0.2em] text-ink/50;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.12em] transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .btn-primary {
+    @apply bg-ink text-paper shadow-[0_8px_30px_-8px_rgba(240,185,11,0.65)] hover:opacity-90 dark:bg-brand dark:text-black;
+  }
+  .btn-yellow {
+    @apply bg-brand text-black hover:brightness-105;
+  }
+  .btn-light {
+    @apply border border-ink bg-panel text-ink hover:bg-ink hover:text-paper;
+  }
+  .btn-ghost {
+    @apply border border-ink/20 bg-transparent text-ink hover:border-ink;
+  }
+  .btn-warn {
+    @apply bg-ink text-paper hover:opacity-90;
+  }
+  .card {
+    @apply rounded-2xl border border-ink/10 bg-panel/80 p-4 shadow-[0_1px_0_rgba(255,255,255,0.8)_inset,0_20px_40px_-30px_rgba(11,14,17,0.35)] dark:shadow-[0_1px_0_rgba(255,255,255,0.04)_inset,0_20px_40px_-30px_rgba(0,0,0,0.8)] backdrop-blur sm:p-5;
+  }
+  .label {
+    @apply mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-ink/50;
+  }
+  .input {
+    @apply w-full rounded-xl border border-ink/15 bg-panel-2 px-3.5 py-2.5 text-sm outline-none transition focus:border-ink focus:bg-white;
+  }
+  .pill {
+    @apply inline-flex items-center whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.1em];
+  }
+  .pill-ok {
+    @apply bg-ink text-paper;
+  }
+  .pill-bad {
+    @apply border border-ink/30 text-ink;
+  }
+  .pill-warn {
+    @apply bg-brand/25 text-ink dark:bg-brand/15 dark:text-brand-2;
+  }
+  .pill-live {
+    @apply bg-ink text-brand dark:bg-brand dark:text-black;
+  }
+  .pill-muted {
+    @apply bg-ink/[0.06] text-ink/60;
+  }
+  .chip {
+    @apply rounded-full border border-ink/15 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-ink/60 transition hover:border-ink hover:text-ink;
+  }
+  .chip-on {
+    @apply border-ink bg-ink text-paper hover:text-paper dark:border-brand dark:bg-brand dark:text-black;
+  }
+  /* Yellow glowing tab around a card's main text */
+  .glow-tab {
+    @apply inline-block rounded-xl border border-brand/70 bg-brand/10 px-3 py-1.5 font-semibold leading-snug text-ink shadow-[0_0_0_1px_rgba(240,185,11,0.15),0_0_18px_-2px_rgba(240,185,11,0.55)] transition;
+  }
+  .card:hover .glow-tab {
+    @apply shadow-[0_0_0_1px_rgba(240,185,11,0.3),0_0_26px_0_rgba(240,185,11,0.75)];
+  }
+  .hairline {
+    @apply border-ink/10;
+  }
+}
+
+@keyframes pop {
+  0% { transform: translateY(6px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+.animate-pop {
+  animation: pop 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes glow {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+.nav-glow {
+  position: relative;
+}
+.nav-glow::after {
+  content: '';
+  position: absolute;
+  left: 15%;
+  right: 15%;
+  bottom: -13px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--color-brand);
+  box-shadow: 0 0 12px 2px rgba(240, 185, 11, 0.8);
+  animation: glow 2.4s ease-in-out infinite;
+}
+
+@keyframes wheel {
+  0% { transform: translateY(0); opacity: 1; }
+  80% { transform: translateY(6px); opacity: 0; }
+  100% { opacity: 0; }
+}
+.mouse-wheel {
+  animation: wheel 1.6s ease-in-out infinite;
+}
+
+
+/* Readable body text */
+p { text-wrap: pretty; }
+h1, h2 { text-wrap: balance; }
+
+/* ---------- Animated logo ---------- */
+.logo-bg { fill: var(--color-brand); }
+.logo-blade path {
+  stroke: #0b0e11;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  fill: none;
+}
+.logo-mark { overflow: visible; }
+.logo-blade { transform-origin: 16px 16.5px; transform-box: view-box; }
+.logo-blade-a { animation: blade-a 3.2s cubic-bezier(.7,0,.2,1) infinite; }
+.logo-blade-b { animation: blade-b 3.2s cubic-bezier(.7,0,.2,1) infinite; }
+.logo-spark {
+  fill: #fff7d1;
+  opacity: 0;
+  transform-origin: 16px 16.5px;
+  transform-box: view-box;
+  animation: spark 3.2s ease-out infinite;
+}
+.logo-mark::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 30%;
+  box-shadow: 0 0 0 0 rgba(240, 185, 11, 0.55);
+  animation: logo-pulse 3.2s ease-out infinite;
+}
+.logo-link:hover .logo-blade-a,
+.logo-link:hover .logo-blade-b,
+.logo-link:hover .logo-spark { animation-duration: 1.2s; }
+
+@keyframes blade-a {
+  0%, 10% { transform: translateX(-7px) rotate(-14deg); opacity: 0.35; }
+  28% { transform: translateX(1.5px) rotate(3deg); opacity: 1; }
+  36%, 100% { transform: translateX(0) rotate(0); opacity: 1; }
+}
+@keyframes blade-b {
+  0%, 10% { transform: translateX(7px) rotate(14deg); opacity: 0.35; }
+  28% { transform: translateX(-1.5px) rotate(-3deg); opacity: 1; }
+  36%, 100% { transform: translateX(0) rotate(0); opacity: 1; }
+}
+@keyframes spark {
+  0%, 28% { opacity: 0; transform: scale(0.2); }
+  32% { opacity: 1; transform: scale(1.6); }
+  48%, 100% { opacity: 0; transform: scale(2.4); }
+}
+@keyframes logo-pulse {
+  0%, 28% { box-shadow: 0 0 0 0 rgba(240, 185, 11, 0.55); }
+  60%, 100% { box-shadow: 0 0 0 10px rgba(240, 185, 11, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .logo-blade-a, .logo-blade-b, .logo-spark, .logo-mark::after { animation: none; }
+}
+
+/* Light mode: lift faint grey text so it stays readable on the pale background */
+html:not(.dark) .text-ink\/40,
+html:not(.dark) .text-ink\/45 { color: color-mix(in oklab, var(--ink) 66%, transparent); }
+html:not(.dark) .text-ink\/50 { color: color-mix(in oklab, var(--ink) 70%, transparent); }
+html:not(.dark) .text-ink\/60 { color: color-mix(in oklab, var(--ink) 76%, transparent); }
+html:not(.dark) .text-ink\/70 { color: color-mix(in oklab, var(--ink) 84%, transparent); }
+html:not(.dark) .eyebrow,
+html:not(.dark) .label { color: color-mix(in oklab, var(--ink) 70%, transparent); }
+html:not(.dark) .chip { color: color-mix(in oklab, var(--ink) 80%, transparent); }
