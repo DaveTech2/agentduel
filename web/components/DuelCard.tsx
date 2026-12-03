@@ -1,0 +1,37 @@
+'use client'
+
+import Link from 'next/link'
+import { outcomeLabel, type CatalogEvent } from '@/lib/catalog'
+import { viewStatus, type Duel } from '@/lib/duel'
+import { fmtAmount, fmtCountdown, shortAddr } from '@/lib/format'
+import { tokenByAddress } from '@/lib/tokens'
+import { StatusBadge } from './StatusBadge'
+
+export function DuelCard({ duel, event, now }: { duel: Duel; event?: CatalogEvent; now: number }) {
+  const t = tokenByAddress(duel.token)
+  const status = viewStatus(duel, Math.floor(now / 1000))
+  return (
+    <Link href={`/duel/${duel.id}`} className="card block transition hover:border-ink/20">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-xs text-ink/50">Duel #{duel.id.toString()}</p>
+          <p className="mt-1 truncate font-semibold">{event?.name ?? 'Unknown event'}</p>
+        </div>
+        <StatusBadge status={status} />
+      </div>
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+        <span>
+          <span className="text-ink/50">Stake </span>
+          <b>
+            {fmtAmount(duel.stake, t?.decimals ?? 18)} {t?.symbol ?? '?'}
+          </b>
+        </span>
+        <span className="font-mono text-ink/60">{shortAddr(duel.p1)}</span>
+        <span className="text-gold">backs {outcomeLabel(event, duel.pick1)}</span>
+      </div>
+      {status === 'waiting' && (
+        <p className="mt-2 text-xs text-ink/50">Accepting closes in {fmtCountdown(duel.acceptDeadline * 1000, now)}</p>
+      )}
+    </Link>
+  )
+}
