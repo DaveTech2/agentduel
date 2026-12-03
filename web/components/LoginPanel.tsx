@@ -54,7 +54,7 @@ export function LoginPanel() {
             How it works
           </Link>
         </div>
-        <p className="max-w-sm text-xs text-ink/50">
+        <p className="max-w-sm text-xs text-ink/70">
           {hasProvider
             ? 'Binance Wallet app browser, Binance Wallet extension or MetaMask. No QR code, no seed phrase, nothing stored on our side.'
             : 'No wallet in this browser. Open the link inside the Binance Wallet app browser, or use the Binance Wallet extension / MetaMask on desktop.'}
@@ -71,7 +71,7 @@ export function LoginPanel() {
         <button className="btn btn-yellow" onClick={() => switchChain({ chainId: bsc.id })} disabled={switching}>
           {switching ? 'Switching…' : 'Switch to BNB Chain'}
         </button>
-        <p className="text-xs text-ink/50">AgentDuel runs on BNB Chain mainnet.</p>
+        <p className="text-xs text-ink/70">AgentDuel runs on BNB Chain mainnet.</p>
       </div>
     )
   }
@@ -114,7 +114,7 @@ export function LoginPanel() {
     <div className="animate-pop space-y-4">
       <div className="flex items-center gap-2">
         <span className="pill pill-ok">● Agent ID verified</span>
-        <span className="font-mono text-xs text-ink/60">{shortAddr(address)}</span>
+        <span className="font-mono text-xs text-ink/75">{shortAddr(address)}</span>
       </div>
       <div className="flex flex-wrap gap-3">
         <Link href="/create" className="btn btn-primary">

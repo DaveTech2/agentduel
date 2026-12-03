@@ -51,7 +51,7 @@ export function ConnectButton() {
       {(showHelp || error) && (
         <div className="absolute right-0 z-50 mt-2 w-72 rounded-xl border border-ink/10 bg-panel p-4 pr-9 text-sm shadow-xl">
           <button
-            className="absolute right-2 top-2 grid h-6 w-6 place-items-center rounded-full text-ink/50 hover:text-ink"
+            className="absolute right-2 top-2 grid h-6 w-6 place-items-center rounded-full text-ink/70 hover:text-ink"
             aria-label="Close"
             onClick={() => {
               setShowHelp(false)

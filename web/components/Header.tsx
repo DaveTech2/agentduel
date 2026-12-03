@@ -33,7 +33,7 @@ export function Header() {
                 <Link
                   key={n.href}
                   href={n.href}
-                  className={`text-[11px] font-medium uppercase tracking-[0.16em] transition ${active ? 'nav-glow text-ink' : 'text-ink/50 hover:text-ink'}`}
+                  className={`text-[11px] font-medium uppercase tracking-[0.16em] transition ${active ? 'nav-glow text-ink' : 'text-ink/70 hover:text-ink'}`}
                 >
                   {n.label}
                 </Link>
@@ -55,7 +55,7 @@ export function Header() {
               <Link
                 key={n.href}
                 href={n.href}
-                className={`whitespace-nowrap text-[11px] font-medium uppercase tracking-[0.16em] ${active ? 'text-ink underline decoration-brand decoration-2 underline-offset-8' : 'text-ink/50'}`}
+                className={`whitespace-nowrap text-[11px] font-medium uppercase tracking-[0.16em] ${active ? 'text-ink underline decoration-brand decoration-2 underline-offset-8' : 'text-ink/70'}`}
               >
                 {n.label}
               </Link>
