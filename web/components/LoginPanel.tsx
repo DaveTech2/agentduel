@@ -6,6 +6,7 @@ import { useChainId, useConnect, useDisconnect, useSwitchChain } from 'wagmi'
 import { bsc } from 'wagmi/chains'
 import { useAgentId } from '@/hooks/useAgentId'
 import { shortAddr } from '@/lib/format'
+import { AgentLookup } from './AgentLookup'
 
 /**
  * The "login": connect an injected wallet (no QR) -> BNB Chain -> Agent ID check.
@@ -60,6 +61,10 @@ export function LoginPanel() {
             : 'No wallet in this browser. Open the link inside the Binance Wallet app browser, or use the Binance Wallet extension / MetaMask on desktop.'}
         </p>
         {error && <p className="text-xs font-semibold text-ink">{error.message.split('\n')[0]}</p>}
+        <div className="max-w-sm border-t border-ink/10 pt-4">
+          <p className="mb-2 text-xs font-semibold">Agent ID on your Agentic Wallet? Check it here instead:</p>
+          <AgentLookup compact />
+        </div>
       </div>
     )
   }

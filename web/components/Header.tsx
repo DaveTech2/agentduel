@@ -12,6 +12,7 @@ const NAV = [
   { href: '/lobby', label: 'Lobby' },
   { href: '/leaderboard', label: 'Ranks' },
   { href: '/how-it-works', label: 'Rules' },
+  { href: '/me', label: 'Mine' },
 ]
 
 export function Header() {
@@ -48,7 +49,7 @@ export function Header() {
           </div>
         </div>
         {/* mobile nav */}
-        <nav className="flex w-full justify-between py-2 md:hidden">
+        <nav className="-mx-1 flex w-full gap-5 overflow-x-auto px-1 py-2 md:hidden">
           {NAV.map((n) => {
             const active = n.href === '/' ? path === '/' : path.startsWith(n.href)
             return (
