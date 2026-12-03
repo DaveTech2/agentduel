@@ -28,7 +28,7 @@ function parseId(raw: string | undefined): bigint | undefined {
 
 export default function DuelPageWrapper() {
   return (
-    <Suspense fallback={<p className="text-ink/50">Loading duel…</p>}>
+    <Suspense fallback={<p className="text-ink/70">Loading duel…</p>}>
       <DuelPage />
     </Suspense>
   )
@@ -66,7 +66,7 @@ function DuelPage() {
   }, [remaining.length, remaining[0]?.code, pick2])
 
   if (id === undefined) return <NotFound text="That duel link isn't valid." />
-  if (isLoading) return <p className="text-ink/50">Loading duel #{id.toString()}…</p>
+  if (isLoading) return <p className="text-ink/70">Loading duel #{id.toString()}…</p>
   if (error) return <NotFound text={`Couldn't load the duel: ${errMsg(error)}`} />
   if (!duel || !status) return <NotFound text={`Duel #${id.toString()} doesn't exist yet.`} />
 
@@ -119,9 +119,9 @@ function DuelPage() {
 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-sm text-ink/50">Duel #{duel.id.toString()}</p>
+          <p className="text-sm text-ink/70">Duel #{duel.id.toString()}</p>
           <h1 className="display mt-1.5 text-2xl leading-tight sm:text-3xl">{event?.name ?? 'Unknown event'}</h1>
-          <p className="mt-1 text-sm text-ink/50">
+          <p className="mt-1 text-sm text-ink/70">
             {fmtDate(duel.eventStart * 1000)}
             {event && ` · Result source: ${event.source}`}
           </p>
@@ -129,7 +129,7 @@ function DuelPage() {
         <div className="flex flex-col items-end gap-1.5">
           <StatusBadge status={status} />
           {!settled && (
-            <span className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.14em] text-ink/45">
+            <span className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.14em] text-ink/70">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-ink" />
               Live · updated {Math.max(0, Math.round((now - updatedAt) / 1000))}s ago
             </span>
@@ -140,13 +140,13 @@ function DuelPage() {
       {/* Payout hero: the demo moment */}
       {status === 'paid' && (
         <div className="animate-pop overflow-hidden rounded-2xl border border-ink/20 bg-gradient-to-br from-brand/20 via-brand/5 to-transparent p-5 text-center">
-          <p className="text-sm uppercase tracking-widest text-ink/60">Paid automatically</p>
+          <p className="text-sm uppercase tracking-widest text-ink/75">Paid automatically</p>
           <p className="display mt-2 text-3xl">{payout && 'amount' in payout && payout.amount ? `${fmtAmount(payout.amount, dec)} ${t?.symbol}` : potStr}</p>
           <p className="mt-2 text-ink/80">
             to <span className="font-mono">{winner ? shortAddr(winner) : 'the winner'}</span>
             {winner && me === winner.toLowerCase() && <span className="ml-2 pill pill-ok">That&apos;s you 🎉</span>}
           </p>
-          <p className="mt-1 text-sm text-ink/60">
+          <p className="mt-1 text-sm text-ink/75">
             Result: <b>{outcomeLabel(event, winningPick(duel, result))}</b>
             {event && <> · {event.source}</>}
           </p>
@@ -156,7 +156,7 @@ function DuelPage() {
       {status === 'refunded' && (
         <div className="animate-pop rounded-2xl border border-ink/10 bg-ink/5 p-6 text-center">
           <p className="text-2xl font-black">Both players refunded</p>
-          <p className="mt-1 text-sm text-ink/60">
+          <p className="mt-1 text-sm text-ink/75">
             {result === RESULT_NEITHER ? 'The result was neither pick (e.g. a draw).' : 'No result was posted in time, or the duel expired.'}{' '}
             Each player got {stakeStr} back.
           </p>
@@ -167,7 +167,7 @@ function DuelPage() {
       {status === 'expired' && (
         <div className="rounded-2xl border border-ink/10 bg-ink/5 p-5 text-center">
           <p className="text-lg font-bold">Nobody took this duel in time</p>
-          <p className="mt-1 text-sm text-ink/60">
+          <p className="mt-1 text-sm text-ink/75">
             The creator&apos;s {stakeStr} is still in the contract. Anyone can send it back to them below.
           </p>
           <CancelAction duelId={duel.id} label="Return the stake to the creator" onDone={refetch} />
@@ -176,7 +176,7 @@ function DuelPage() {
       {status === 'cancelled' && (
         <div className="rounded-2xl border border-ink/10 bg-ink/5 p-5 text-center">
           <p className="text-lg font-bold">Duel cancelled</p>
-          <p className="mt-1 text-sm text-ink/60">Nobody accepted it. The creator got their {stakeStr} back.</p>
+          <p className="mt-1 text-sm text-ink/75">Nobody accepted it. The creator got their {stakeStr} back.</p>
         </div>
       )}
 
@@ -194,11 +194,11 @@ function DuelPage() {
         <div className="grid place-items-center text-2xl font-black text-ink/30">VS</div>
         {duel.p2 === zeroAddress ? (
           <div className="card flex flex-col justify-center border-dashed text-center">
-            <p className="text-sm text-ink/50">{reservedFor ? `Reserved for ${shortAddr(reservedFor)}` : 'Open seat'}</p>
+            <p className="text-sm text-ink/70">{reservedFor ? `Reserved for ${shortAddr(reservedFor)}` : 'Open seat'}</p>
             <p className="mt-1 text-lg font-bold text-ink">
               {remaining.length === 1 ? remaining[0].label : 'Any other outcome'}
             </p>
-            <p className="mt-1 text-sm text-ink/50">
+            <p className="mt-1 text-sm text-ink/70">
               {status === 'waiting' ? `Stake ${stakeStr} to take this side` : 'Nobody took this side'}
             </p>
           </div>
@@ -278,7 +278,7 @@ function DuelPage() {
 
       {status === 'waiting' && isP1 && (
         <div className="card flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-ink/60">Changed your mind? While nobody has accepted, you can cancel and get your {stakeStr} back.</p>
+          <p className="text-sm text-ink/75">Changed your mind? While nobody has accepted, you can cancel and get your {stakeStr} back.</p>
           <CancelAction duelId={duel.id} label="Cancel duel" onDone={refetch} />
         </div>
       )}
@@ -300,7 +300,7 @@ function DuelPage() {
         </div>
       )}
 
-      <p className="text-xs text-ink/40">
+      <p className="text-xs text-ink/70">
         Contract:{' '}
         {DUEL_ADDRESS ? (
           <a className="underline" href={addressUrl(DUEL_ADDRESS)} target="_blank" rel="noreferrer">
@@ -336,7 +336,7 @@ function PlayerCard(props: { side: 'gold' | 'white'; title: string; addr: Addres
   return (
     <div className={`card ${props.won ? 'border-ink bg-ink/[0.04]' : c.split(' ')[1]}`}>
       <div className="flex items-center justify-between">
-        <p className="text-xs uppercase tracking-wide text-ink/50">{props.title}</p>
+        <p className="text-xs uppercase tracking-wide text-ink/70">{props.title}</p>
         <div className="flex gap-1">
           {props.you && <span className="pill pill-muted">You</span>}
           {props.won && <span className="pill pill-ok">Winner</span>}
@@ -346,7 +346,7 @@ function PlayerCard(props: { side: 'gold' | 'white'; title: string; addr: Addres
         {shortAddr(props.addr)}
       </a>
       <p className={`mt-2 text-lg font-bold ${c.split(' ')[0]}`}>{props.pick}</p>
-      <p className="mt-1 text-sm text-ink/50">Staked {props.stake}</p>
+      <p className="mt-1 text-sm text-ink/70">Staked {props.stake}</p>
     </div>
   )
 }
@@ -410,7 +410,7 @@ function SettleActions({ duelId, resultPosted, staleReady, onDone }: { duelId: b
           {busy ? 'Refunding…' : 'No result after 48h, refund both'}
         </button>
       )}
-      <span className="text-xs text-ink/40">Anyone can do this; it only pays out by the contract&apos;s rules.</span>
+      <span className="text-xs text-ink/70">Anyone can do this; it only pays out by the contract&apos;s rules.</span>
       {err && <span className="text-sm font-semibold text-ink">{err}</span>}
     </div>
   )
