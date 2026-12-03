@@ -186,7 +186,7 @@ export default function CreatePage() {
                   <span className="pill pill-muted">{TYPE_LABEL[e.type]}</span>
                   <span className="text-xs text-ink/85 font-medium">starts in {fmtCountdown(new Date(e.startsAt).getTime(), now)}</span>
                 </div>
-                <p className="mt-3"><span className="glow-tab">{e.name}</span></p>
+                <p className="mt-3"><span className="glow-tab" title={e.name}>{e.name}</span></p>
                 <p className="mt-2.5 text-xs text-ink/85 font-medium">{fmtDate(new Date(e.startsAt))}</p>
               </button>
             )
