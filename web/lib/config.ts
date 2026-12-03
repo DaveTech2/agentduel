@@ -15,7 +15,7 @@ export const DEPLOY_BLOCK = process.env.NEXT_PUBLIC_DEPLOY_BLOCK
   ? BigInt(process.env.NEXT_PUBLIC_DEPLOY_BLOCK)
   : undefined
 export const FIRST_DUEL_ID = Number(process.env.NEXT_PUBLIC_FIRST_DUEL_ID ?? '1')
-export const REPO_URL = process.env.NEXT_PUBLIC_REPO_URL || 'https://github.com/'
+export const REPO_URL = process.env.NEXT_PUBLIC_REPO_URL || 'https://github.com/DaveTech2/agentduel-web'
 
 /** No contract address yet -> Preview mode: mock duels, all writes disabled. */
 export const PREVIEW = !DUEL_ADDRESS

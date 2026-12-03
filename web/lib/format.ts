@@ -1,6 +1,6 @@
 import { formatUnits } from 'viem'
 
-export const shortAddr = (a?: string) => (a ? `${a.slice(0, 6)}…${a.slice(-4)}` : '—')
+export const shortAddr = (a?: string) => (a ? `${a.slice(0, 6)}…${a.slice(-4)}` : '')
 
 export function fmtAmount(v: bigint, decimals: number, max = 6) {
   const s = formatUnits(v, decimals)

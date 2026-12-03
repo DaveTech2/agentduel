@@ -1,5 +1,5 @@
 /**
- * TERMS + WARNING — paste the EXACT wording from Team Build Plan v2, section 2.
+ * TERMS + WARNING: paste the EXACT wording from Team Build Plan v2, section 2.
  * The lines below are placeholders built from the start guide's required points.
  * The skill (Person C) must read the same text, so keep this the single source.
  */
