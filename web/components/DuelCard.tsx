@@ -12,13 +12,14 @@ export function DuelCard({ duel, event, now }: { duel: Duel; event?: CatalogEven
   const status = viewStatus(duel, Math.floor(now / 1000))
   return (
     <Link href={`/duel/${duel.id}`} className="card block transition hover:border-ink/20">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-xs text-ink/85 font-medium">Duel #{duel.id.toString()}</p>
-          <p className="mt-2"><span className="glow-tab">{event?.name ?? 'Unknown event'}</span></p>
-        </div>
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-xs text-ink/85 font-medium">Duel #{duel.id.toString()}</p>
         <StatusBadge status={status} />
       </div>
+      {/* Own full-width row so the event name stays on one line */}
+      <p className="mt-3">
+        <span className="glow-tab" title={event?.name}>{event?.name ?? 'Unknown event'}</span>
+      </p>
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
         <span>
           <span className="text-ink/85 font-medium">Stake </span>
