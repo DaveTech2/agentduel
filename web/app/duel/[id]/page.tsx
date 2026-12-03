@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useParams, useSearchParams } from 'next/navigation'
 import { Suspense, useEffect, useState } from 'react'
-import { type Address } from 'viem'
+import { zeroAddress, type Address } from 'viem'
 import { bsc } from 'viem/chains'
 import { usePublicClient, useWriteContract } from 'wagmi'
 import { AgentIdGate } from '@/components/AgentIdBadge'
@@ -16,7 +16,7 @@ import { STEP_LABEL, useStakeTx } from '@/hooks/useStakeTx'
 import { agentDuelAbi } from '@/lib/abi'
 import { outcomeLabel, useEventLookup } from '@/lib/catalog'
 import { addressUrl, DUEL_ADDRESS, PREVIEW, STALE_AFTER_SEC, txUrl } from '@/lib/config'
-import { isOpenSeat, RESULT_NEITHER, viewStatus, winnerOf } from '@/lib/duel'
+import { isOpenSeat, isPriceDuel, RESULT_NEITHER, viewStatus, winnerOf, winningPick } from '@/lib/duel'
 import { errMsg, fmtAmount, fmtCountdown, fmtDate, shortAddr } from '@/lib/format'
 import { SHORT_WARNING } from '@/lib/terms'
 import { tokenByAddress } from '@/lib/tokens'
@@ -77,9 +77,11 @@ function DuelPage() {
   const me = address?.toLowerCase()
   const isP1 = me === duel.p1.toLowerCase()
   const isP2 = me === duel.p2.toLowerCase()
-  const reservedFor = !isOpenSeat(duel) && status === 'waiting' ? duel.p2 : null
-  const canAcceptHere = status === 'waiting' && !isP1 && (!reservedFor || isP2)
+  const reservedFor = !isOpenSeat(duel) && status === 'waiting' ? duel.opponent : null
+  const isReservedMe = !!reservedFor && me === reservedFor.toLowerCase()
+  const canAcceptHere = status === 'waiting' && !isP1 && (!reservedFor || isReservedMe)
   const winner: Address | null = (payout && 'winner' in payout && payout.winner) || winnerOf(duel, result)
+  const price = isPriceDuel(duel)
 
   async function accept() {
     setShowTerms(false)
@@ -145,7 +147,7 @@ function DuelPage() {
             {winner && me === winner.toLowerCase() && <span className="ml-2 pill pill-ok">That&apos;s you 🎉</span>}
           </p>
           <p className="mt-1 text-sm text-ink/60">
-            Result: <b>{outcomeLabel(event, result)}</b>
+            Result: <b>{outcomeLabel(event, winningPick(duel, result))}</b>
             {event && <> · {event.source}</>}
           </p>
           <PayoutLink hash={payout?.hash} />
@@ -162,6 +164,22 @@ function DuelPage() {
         </div>
       )}
 
+      {status === 'expired' && (
+        <div className="rounded-2xl border border-ink/10 bg-ink/5 p-5 text-center">
+          <p className="text-lg font-bold">Nobody took this duel in time</p>
+          <p className="mt-1 text-sm text-ink/60">
+            The creator&apos;s {stakeStr} is still in the contract. Anyone can send it back to them below.
+          </p>
+          <CancelAction duelId={duel.id} label="Return the stake to the creator" onDone={refetch} />
+        </div>
+      )}
+      {status === 'cancelled' && (
+        <div className="rounded-2xl border border-ink/10 bg-ink/5 p-5 text-center">
+          <p className="text-lg font-bold">Duel cancelled</p>
+          <p className="mt-1 text-sm text-ink/60">Nobody accepted it. The creator got their {stakeStr} back.</p>
+        </div>
+      )}
+
       {/* VS board */}
       <div className="grid items-stretch gap-3 sm:grid-cols-[1fr_auto_1fr]">
         <PlayerCard
@@ -174,13 +192,15 @@ function DuelPage() {
           won={!!winner && winner.toLowerCase() === duel.p1.toLowerCase()}
         />
         <div className="grid place-items-center text-2xl font-black text-ink/30">VS</div>
-        {isOpenSeat(duel) || status === 'waiting' || status === 'expired' ? (
+        {duel.p2 === zeroAddress ? (
           <div className="card flex flex-col justify-center border-dashed text-center">
             <p className="text-sm text-ink/50">{reservedFor ? `Reserved for ${shortAddr(reservedFor)}` : 'Open seat'}</p>
             <p className="mt-1 text-lg font-bold text-ink">
               {remaining.length === 1 ? remaining[0].label : 'Any other outcome'}
             </p>
-            <p className="mt-1 text-sm text-ink/50">Stake {stakeStr} to take this side</p>
+            <p className="mt-1 text-sm text-ink/50">
+              {status === 'waiting' ? `Stake ${stakeStr} to take this side` : 'Nobody took this side'}
+            </p>
           </div>
         ) : (
           <PlayerCard
@@ -215,7 +235,13 @@ function DuelPage() {
             Both stakes are locked. Once the result is in, the winner is paid automatically. This page updates by
             itself.
           </p>
-          <SettleActions duelId={duel.id} resultPosted={!!result} staleReady={nowSec > duel.eventStart + STALE_AFTER_SEC && !result} onDone={refetch} />
+          {price && <p className="mt-2">This is a price duel: it settles from the Chainlink price at the deadline, not from the Results Poster.</p>}
+          <SettleActions
+            duelId={duel.id}
+            resultPosted={!price && !!result}
+            staleReady={nowSec > duel.eventStart + STALE_AFTER_SEC && (price || !result)}
+            onDone={refetch}
+          />
         </div>
       )}
 
@@ -223,7 +249,7 @@ function DuelPage() {
       {status === 'waiting' && !isP1 && (
         <div className="card space-y-4">
           <h2 className="text-lg font-bold">Take the other side</h2>
-          {reservedFor && !isP2 && isConnected && (
+          {reservedFor && !isReservedMe && isConnected && (
             <p className="text-sm font-semibold text-ink">This duel is reserved for {shortAddr(reservedFor)}. Connect with that address to accept.</p>
           )}
           {remaining.length > 1 && (
@@ -247,6 +273,13 @@ function DuelPage() {
             {tx.busy && <span className="text-sm text-ink">{STEP_LABEL[tx.step]}</span>}
             {tx.error && <span className="text-sm font-semibold text-ink">{tx.error}</span>}
           </div>
+        </div>
+      )}
+
+      {status === 'waiting' && isP1 && (
+        <div className="card flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-ink/60">Changed your mind? While nobody has accepted, you can cancel and get your {stakeStr} back.</p>
+          <CancelAction duelId={duel.id} label="Cancel duel" onDone={refetch} />
         </div>
       )}
 
@@ -356,7 +389,8 @@ function SettleActions({ duelId, resultPosted, staleReady, onDone }: { duelId: b
     setErr(null)
     try {
       const hash = await writeContractAsync({ address: DUEL_ADDRESS!, abi: agentDuelAbi, functionName: fn, args: [duelId], chainId: bsc.id })
-      await client!.waitForTransactionReceipt({ hash })
+      const rc = await client!.waitForTransactionReceipt({ hash })
+      if (rc.status !== 'success') throw new Error('Transaction reverted on-chain.')
       await onDone()
     } catch (e) {
       setErr(errMsg(e))
@@ -377,6 +411,38 @@ function SettleActions({ duelId, resultPosted, staleReady, onDone }: { duelId: b
         </button>
       )}
       <span className="text-xs text-ink/40">Anyone can do this; it only pays out by the contract&apos;s rules.</span>
+      {err && <span className="text-sm font-semibold text-ink">{err}</span>}
+    </div>
+  )
+}
+
+/** cancel(duelId): the creator any time while Open, anyone after the accept deadline. Stake always goes back to the creator. */
+function CancelAction({ duelId, label, onDone }: { duelId: bigint; label: string; onDone: () => Promise<void> }) {
+  const client = usePublicClient({ chainId: bsc.id })
+  const { writeContractAsync } = useWriteContract()
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState<string | null>(null)
+  if (PREVIEW) return null
+
+  async function go() {
+    setBusy(true)
+    setErr(null)
+    try {
+      const hash = await writeContractAsync({ address: DUEL_ADDRESS!, abi: agentDuelAbi, functionName: 'cancel', args: [duelId], chainId: bsc.id })
+      const rc = await client!.waitForTransactionReceipt({ hash })
+      if (rc.status !== 'success') throw new Error('Transaction reverted on-chain.')
+      await onDone()
+    } catch (e) {
+      setErr(errMsg(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <div className="mt-3 flex flex-wrap items-center justify-center gap-3">
+      <button className="btn btn-ghost" disabled={busy} onClick={go}>
+        {busy ? 'Sending…' : label}
+      </button>
       {err && <span className="text-sm font-semibold text-ink">{err}</span>}
     </div>
   )
