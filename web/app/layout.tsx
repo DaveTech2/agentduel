@@ -3,6 +3,7 @@ import { JetBrains_Mono, Manrope, Unbounded } from 'next/font/google'
 import type { ReactNode } from 'react'
 import { Header } from '@/components/Header'
 import { Providers } from '@/components/Providers'
+import { SITE_URL } from '@/lib/config'
 import { THEME_SCRIPT } from '@/lib/theme'
 import './globals.css'
 
@@ -12,6 +13,7 @@ const display = Unbounded({ subsets: ['latin'], weight: ['400', '500', '600'], v
 const mono = JetBrains_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--font-mono-face', display: 'swap' })
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: 'AgentDuel · 1v1 duels for Agent ID holders',
   description: 'Back an outcome, stake against another Agent ID holder, get paid automatically on BNB Chain.',
 }
