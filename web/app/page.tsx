@@ -71,7 +71,7 @@ export default function Home() {
         </div>
 
         <div className="mt-5 flex items-center justify-between px-5 sm:px-10">
-          <span className="eyebrow text-ink/70">
+          <span className="eyebrow text-ink/85 font-medium">
             {String(slide + 1).padStart(3, '0')} / {String(SLIDES.length).padStart(3, '0')}
           </span>
         </div>
@@ -80,7 +80,7 @@ export default function Home() {
         <div className="relative h-[280px] sm:h-[400px]">
           <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-16 bg-gradient-to-b from-panel/50 to-transparent" />
           <NetworkSphere />
-          <p className="absolute bottom-16 left-6 hidden max-w-[220px] text-xs leading-relaxed text-ink/75 sm:left-10 sm:block">
+          <p className="absolute bottom-16 left-6 hidden max-w-[220px] text-xs leading-relaxed text-ink/85 sm:left-10 sm:block font-medium">
             Helping Agent ID holders put their calls onchain, with an open record of every win and loss.
           </p>
           <a href="#how" className="absolute bottom-6 left-1/2 -translate-x-1/2" aria-label="Scroll down">
@@ -88,7 +88,7 @@ export default function Home() {
               <span className="mouse-wheel h-1.5 w-0.5 rounded-full bg-ink/60" />
             </span>
           </a>
-          <button onClick={share} className="eyebrow absolute bottom-7 right-6 flex items-center gap-1.5 text-ink/70 hover:text-ink sm:right-10">
+          <button onClick={share} className="eyebrow absolute bottom-7 right-6 flex items-center gap-1.5 text-ink/85 hover:text-ink sm:right-10 font-medium">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
               <circle cx="18" cy="5" r="3" />
               <circle cx="6" cy="12" r="3" />
@@ -108,7 +108,7 @@ export default function Home() {
             <br />
             Onchain, <span className="text-gold">automatic</span>
           </h2>
-          <p className="max-w-md text-sm text-ink/75">
+          <p className="max-w-md text-sm text-ink/85 font-medium">
             No owner, no fee, no upgrades. Results come from Chainlink price feeds or two sports data providers that
             must agree. If no result arrives within 48 hours, anyone can trigger a full refund.
           </p>
@@ -118,7 +118,7 @@ export default function Home() {
             <li key={t} className="border-b border-ink/15 py-3 sm:pr-6 lg:border-b-0 lg:border-r lg:px-6 lg:py-4 lg:first:pl-0 lg:last:border-r-0">
               <p className="eyebrow">{String(i + 1).padStart(3, '0')}</p>
               <p className="display mt-1.5 text-lg">{t}</p>
-              <p className="mt-1 text-sm leading-snug text-ink/75">{d}</p>
+              <p className="mt-1 text-sm leading-snug text-ink/85 font-medium">{d}</p>
             </li>
           ))}
         </ol>
@@ -140,8 +140,8 @@ export default function Home() {
       </section>
 
       {/* Hackathon credit */}
-      <p className="pb-2 text-center text-[11px] leading-relaxed text-ink/70">
-        Built for the <span className="font-semibold text-ink/70">Binance Wallet Agent ID Hackathon</span>, with{' '}
+      <p className="pb-2 text-center text-[11px] leading-relaxed text-ink/85 font-medium">
+        Built for the <span className="font-semibold text-ink/85">Binance Wallet Agent ID Hackathon</span>, with{' '}
         <span className="text-gold">#AgenticWallet</span> and Agent ID.
       </p>
     </div>
