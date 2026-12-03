@@ -15,7 +15,7 @@ export function DuelCard({ duel, event, now }: { duel: Duel; event?: CatalogEven
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-xs text-ink/50">Duel #{duel.id.toString()}</p>
-          <p className="mt-1 truncate font-semibold">{event?.name ?? 'Unknown event'}</p>
+          <p className="mt-2"><span className="glow-tab">{event?.name ?? 'Unknown event'}</span></p>
         </div>
         <StatusBadge status={status} />
       </div>

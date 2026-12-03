@@ -2,14 +2,13 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { PREVIEW } from '@/lib/config'
 import { AgentIdBadge } from './AgentIdBadge'
 import { ConnectButton } from './ConnectButton'
-import { ThemeToggle } from './ThemeToggle'
+import { Logo } from './Logo'
 
 const NAV = [
   { href: '/', label: 'Home' },
-  { href: '/create', label: 'Create' },
+  { href: '/create', label: 'Bet' },
   { href: '/lobby', label: 'Lobby' },
   { href: '/leaderboard', label: 'Ranks' },
   { href: '/how-it-works', label: 'Rules' },
@@ -19,16 +18,13 @@ export function Header() {
   const path = usePathname()
   return (
     <header className="sticky top-0 z-40 bg-mist/80 backdrop-blur-md">
-      {PREVIEW && (
-        <div className="bg-black px-4 py-1.5 text-center text-[11px] uppercase tracking-[0.14em] text-brand">
-          Preview mode — sample duels, staking disabled until the contract is live
-        </div>
-      )}
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="flex items-center justify-between gap-4 border-b border-ink/15 py-4">
-          <Link href="/" className="flex items-center gap-2">
-            <span className="grid h-6 w-6 place-items-center rounded-md bg-brand text-[11px] font-black text-ink">⚔</span>
-            <span className="display text-sm tracking-[0.08em]">AgentDuel</span>
+      <div className="mx-auto w-full max-w-[1600px] px-4 sm:px-8 lg:px-12">
+        <div className="flex items-center justify-between gap-4 border-b border-ink/15 py-3">
+          <Link href="/" className="logo-link flex items-center gap-2.5" aria-label="AgentDuel home">
+            <Logo size={30} />
+            <span className="font-[family-name:var(--font-display)] text-[15px] font-semibold tracking-tight">
+              Agent<span className="text-gold">Duel</span>
+            </span>
           </Link>
           <nav className="hidden items-center gap-7 md:flex">
             {NAV.map((n) => {
@@ -48,12 +44,11 @@ export function Header() {
             <div className="hidden lg:block">
               <AgentIdBadge />
             </div>
-            <ThemeToggle />
             <ConnectButton />
           </div>
         </div>
         {/* mobile nav */}
-        <nav className="flex gap-5 overflow-x-auto py-3 md:hidden">
+        <nav className="flex w-full justify-between py-2 md:hidden">
           {NAV.map((n) => {
             const active = n.href === '/' ? path === '/' : path.startsWith(n.href)
             return (

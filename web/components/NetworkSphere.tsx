@@ -60,6 +60,14 @@ export function NetworkSphere({ className = '' }: { className?: string }) {
     }
     const sparks = Array.from({ length: 26 }, () => ({ e: Math.floor(rand() * edges.length), t: rand(), v: 0.004 + rand() * 0.01 }))
 
+    // floating P&L labels: mostly wins (+$), a few losses (-$)
+    type Pop = { node: number; text: string; win: boolean; born: number; life: number }
+    const pops: Pop[] = []
+    const WIN = [5, 12, 18, 25, 40, 48, 75, 90, 120, 150, 240, 320, 500, 850, 1200]
+    const LOSS = [5, 10, 15, 20, 35, 60]
+    const fmt = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1).replace(/\.0$/, '')}k` : String(n))
+    let lastPop = 0
+
     // ---- sizing
     let w = 0
     let h = 0
@@ -206,6 +214,63 @@ export function NetworkSphere({ className = '' }: { className?: string }) {
         ctx.fill()
       }
       ctx.globalCompositeOperation = 'source-over'
+
+      // spawn a label every ~0.45s on a front-facing node
+      if (!reduce && time - lastPop > 18 && pops.length < 12) {
+        lastPop = time
+        let node = -1
+        for (let tries = 0; tries < 12 && node < 0; tries++) {
+          const c = Math.floor(rand() * N)
+          if (proj[c].z < -0.15 && !pops.some((p) => p.node === c)) node = c
+        }
+        if (node >= 0) {
+          const win = rand() < 0.78
+          const list = win ? WIN : LOSS
+          const amt = list[Math.floor(rand() * list.length)]
+          pops.push({ node, win, text: `${win ? '+' : '-'}$${fmt(amt)}`, born: time, life: 110 + rand() * 40 })
+        }
+      }
+      const dark = LINE !== '11,14,17'
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'middle'
+      for (let i = pops.length - 1; i >= 0; i--) {
+        const p = pops[i]
+        const age = (time - p.born) / p.life
+        if (age >= 1) {
+          pops.splice(i, 1)
+          continue
+        }
+        const q = proj[p.node]
+        const alpha = age < 0.15 ? age / 0.15 : age > 0.7 ? (1 - age) / 0.3 : 1
+        const rise = age * 22
+        const size = Math.round((p.win ? 15 : 12) * (0.9 + q.s * 0.15))
+        ctx.font = `700 ${size}px var(--font-body), Manrope, system-ui, sans-serif`
+        const x = q.sx
+        const y = q.sy - 14 - rise
+        // node ping
+        ctx.strokeStyle = p.win ? `rgba(240,185,11,${0.6 * alpha})` : `rgba(${LINE},${0.35 * alpha})`
+        ctx.lineWidth = 1
+        ctx.beginPath()
+        ctx.arc(q.sx, q.sy, 4 + age * 10, 0, Math.PI * 2)
+        ctx.stroke()
+        // pill behind the label so it reads over the glow
+        const w = ctx.measureText(p.text).width + 14
+        const h = size + 9
+        ctx.beginPath()
+        ctx.roundRect(x - w / 2, y - h / 2, w, h, h / 2)
+        ctx.fillStyle = dark ? `rgba(11,14,17,${0.82 * alpha})` : `rgba(255,255,255,${0.9 * alpha})`
+        if (p.win) {
+          ctx.shadowColor = `rgba(240,185,11,${0.8 * alpha})`
+          ctx.shadowBlur = 14
+        }
+        ctx.fill()
+        ctx.shadowBlur = 0
+        ctx.lineWidth = 1
+        ctx.strokeStyle = p.win ? `rgba(240,185,11,${0.85 * alpha})` : `rgba(${LINE},${0.25 * alpha})`
+        ctx.stroke()
+        ctx.fillStyle = p.win ? `rgba(240,185,11,${alpha})` : `rgba(${LINE},${0.6 * alpha})`
+        ctx.fillText(p.text, x, y + 0.5)
+      }
     }
     draw()
 

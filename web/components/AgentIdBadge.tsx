@@ -18,7 +18,7 @@ export function AgentIdGate() {
   const { isConnected, isLoading, hasAgentId } = useAgentId()
   if (!isConnected || isLoading || hasAgentId) return null
   return (
-    <div className="rounded-xl border border-red-400/30 bg-red-500/10 p-4 text-sm text-red-800">
+    <div className="rounded-xl border border-ink/20 bg-ink/[0.04] p-4 text-sm text-ink">
       <b>This address holds no Agent ID.</b> Only Agent ID holders can create or accept duels. Claim one in the
       Binance App (Binance Wallet → Agent ID banner, using an Agentic Wallet), and make sure you connect with the
       same address that holds it.

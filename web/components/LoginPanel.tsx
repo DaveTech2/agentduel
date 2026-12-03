@@ -58,7 +58,7 @@ export function LoginPanel() {
             ? 'Binance Wallet app browser, Binance Wallet extension or MetaMask. No QR code, no seed phrase, nothing stored on our side.'
             : 'No wallet in this browser. Open the link inside the Binance Wallet app browser, or use the Binance Wallet extension / MetaMask on desktop.'}
         </p>
-        {error && <p className="text-xs text-red-700">{error.message.split('\n')[0]}</p>}
+        {error && <p className="text-xs font-semibold text-ink">{error.message.split('\n')[0]}</p>}
       </div>
     )
   }

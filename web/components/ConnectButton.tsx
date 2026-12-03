@@ -50,7 +50,7 @@ export function ConnectButton() {
       {(showHelp || error) && (
         <div className="absolute right-0 z-50 mt-2 w-72 rounded-xl border border-ink/10 bg-panel p-4 text-sm shadow-xl">
           {error ? (
-            <p className="text-red-700">{error.message.split('\n')[0]}</p>
+            <p className="font-semibold text-ink">{error.message.split('\n')[0]}</p>
           ) : (
             <>
               <p className="font-semibold">No wallet found in this browser</p>

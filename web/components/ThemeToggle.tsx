@@ -28,7 +28,7 @@ export function ThemeToggle() {
       onClick={toggle}
       aria-label={mode === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
       title={mode === 'dark' ? 'Light theme' : 'Dark theme'}
-      className="grid h-9 w-9 place-items-center rounded-full border border-ink/15 text-ink/70 transition hover:border-ink hover:text-ink"
+      className="fixed bottom-5 right-5 z-50 grid h-11 w-11 place-items-center rounded-full border border-ink/15 bg-panel text-ink/80 shadow-[0_8px_24px_-8px_rgba(0,0,0,0.45)] transition hover:border-brand hover:text-ink sm:bottom-6 sm:right-6"
     >
       {mode === 'dark' ? (
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
