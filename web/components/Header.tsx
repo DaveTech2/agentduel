@@ -49,14 +49,15 @@ export function Header() {
           </div>
         </div>
         {/* mobile nav */}
-        <nav className="-mx-1 flex w-full gap-5 overflow-x-auto px-1 py-2 md:hidden">
+        {/* spread edge to edge; the negative right margin cancels letter-spacing after the last letter so both ends line up */}
+        <nav className="flex w-full items-center justify-between py-2 md:hidden">
           {NAV.map((n) => {
             const active = n.href === '/' ? path === '/' : path.startsWith(n.href)
             return (
               <Link
                 key={n.href}
                 href={n.href}
-                className={`whitespace-nowrap text-[11px] font-medium uppercase tracking-[0.16em] ${active ? 'text-ink underline decoration-brand decoration-2 underline-offset-8' : 'text-ink/85 font-medium'}`}
+                className={`-mr-[0.12em] whitespace-nowrap text-[11px] font-medium uppercase tracking-[0.12em] ${active ? 'text-ink underline decoration-brand decoration-2 underline-offset-8' : 'text-ink/85 font-medium'}`}
               >
                 {n.label}
               </Link>
