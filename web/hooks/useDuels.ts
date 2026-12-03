@@ -24,10 +24,11 @@ export function useDuel(id: bigint | undefined) {
   })
   if (PREVIEW) {
     const d = MOCK_DUELS.find((m) => m.id === id) ?? null
-    return { duel: d, isLoading: false, error: null as Error | null, refetch: async () => {} }
+    return { duel: d, updatedAt: Date.now(), isLoading: false, error: null as Error | null, refetch: async () => {} }
   }
   return {
     duel: id !== undefined ? normalizeDuel(id, q.data) : null,
+    updatedAt: q.dataUpdatedAt,
     isLoading: q.isLoading,
     error: q.error as Error | null,
     refetch: async () => {
@@ -66,6 +67,7 @@ export function usePayoutTx(id: bigint | undefined, settled: boolean, onSettled?
     enabled: !PREVIEW && id !== undefined && !settled,
     poll: true,
     pollingInterval: POLL_MS,
+    onError: () => {},
     onLogs: (logs) => {
       const l = logs[0]
       if (l?.transactionHash) {
@@ -83,6 +85,7 @@ export function usePayoutTx(id: bigint | undefined, settled: boolean, onSettled?
     enabled: !PREVIEW && id !== undefined && !settled,
     poll: true,
     pollingInterval: POLL_MS,
+    onError: () => {},
     onLogs: (logs) => {
       const l = logs[0]
       if (l?.transactionHash) {

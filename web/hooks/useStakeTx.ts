@@ -3,11 +3,11 @@
 import { useState } from 'react'
 import { erc20Abi, zeroAddress, type Address, type Hex, type TransactionReceipt } from 'viem'
 import { bsc } from 'viem/chains'
-import { useAccount, usePublicClient, useWriteContract } from 'wagmi'
+import { useAccount, useChainId, usePublicClient, useSwitchChain, useWriteContract } from 'wagmi'
 import { DUEL_ADDRESS } from '@/lib/config'
 import { errMsg } from '@/lib/format'
 
-export type TxStep = 'idle' | 'checking' | 'approving' | 'signing' | 'confirming' | 'done' | 'error'
+export type TxStep = 'idle' | 'switching' | 'checking' | 'approving' | 'signing' | 'confirming' | 'done' | 'error'
 
 /**
  * Stake flow: exact-amount approve (never unlimited) only if allowance is short,
@@ -17,6 +17,8 @@ export function useStakeTx() {
   const { address } = useAccount()
   const client = usePublicClient({ chainId: bsc.id })
   const { writeContractAsync } = useWriteContract()
+  const chainId = useChainId()
+  const { switchChainAsync } = useSwitchChain()
   const [step, setStep] = useState<TxStep>('idle')
   const [error, setError] = useState<string | null>(null)
   const [hash, setHash] = useState<Hex | null>(null)
@@ -30,24 +32,33 @@ export function useStakeTx() {
     if (bal < amount) throw new Error('Not enough balance for this stake (keep a little BNB for gas too).')
   }
 
-  async function approveIfNeeded(token: Address, amount: bigint) {
-    if (token === zeroAddress) return
-    const allowance = await client!.readContract({
+  const readAllowance = (token: Address) =>
+    client!.readContract({
       address: token,
       abi: erc20Abi,
       functionName: 'allowance',
       args: [address!, DUEL_ADDRESS!],
     })
-    if (allowance >= amount) return
+
+  async function approveIfNeeded(token: Address, amount: bigint) {
+    if (token === zeroAddress) return
+    if ((await readAllowance(token)) >= amount) return
     setStep('approving')
     const h = await writeContractAsync({
       address: token,
       abi: erc20Abi,
       functionName: 'approve',
-      args: [DUEL_ADDRESS!, amount], // exact amount only
+      args: [DUEL_ADDRESS!, amount], // exact amount only, never unlimited
       chainId: bsc.id,
     })
-    await client!.waitForTransactionReceipt({ hash: h })
+    const rc = await client!.waitForTransactionReceipt({ hash: h })
+    if (rc.status !== 'success') throw new Error('The approval failed on-chain. Nothing was staked.')
+    // Some RPC nodes lag a block behind: confirm the allowance is really there before staking.
+    for (let i = 0; i < 5; i++) {
+      if ((await readAllowance(token)) >= amount) return
+      await new Promise((r) => setTimeout(r, 1500))
+    }
+    throw new Error('Approval confirmed but not visible yet. Wait a few seconds and try again.')
   }
 
   /** `send` performs the contract write and returns its hash. */
@@ -60,6 +71,10 @@ export function useStakeTx() {
     setHash(null)
     try {
       if (!DUEL_ADDRESS) throw new Error('Contract not deployed yet (Preview mode).')
+      if (chainId !== bsc.id) {
+        setStep('switching')
+        await switchChainAsync({ chainId: bsc.id })
+      }
       setStep('checking')
       await checkFunds(token, amount)
       await approveIfNeeded(token, amount)
@@ -84,11 +99,12 @@ export function useStakeTx() {
     setHash(null)
   }
 
-  return { step, error, hash, run, reset, writeContractAsync, busy: ['checking', 'approving', 'signing', 'confirming'].includes(step) }
+  return { step, error, hash, run, reset, writeContractAsync, busy: ['switching', 'checking', 'approving', 'signing', 'confirming'].includes(step) }
 }
 
 export const STEP_LABEL: Record<TxStep, string> = {
   idle: '',
+  switching: 'Switching your wallet to BNB Chain\u2026',
   checking: 'Checking balance…',
   approving: 'Approve the exact stake in your wallet…',
   signing: 'Confirm the duel in your wallet…',
