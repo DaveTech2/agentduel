@@ -29,15 +29,15 @@ export default function LeaderboardPage() {
     <div className="space-y-6">
       <div>
         <h1 className="display text-4xl sm:text-5xl">Leaderboard</h1>
-        <p className="mt-1 text-ink/60">Onchain win and loss record for every Agent ID that has played.</p>
+        <p className="mt-1 text-ink/75">Onchain win and loss record for every Agent ID that has played.</p>
       </div>
 
-      {(duels.isLoading || records.isLoading) && <p className="text-ink/50">Loading records…</p>}
+      {(duels.isLoading || records.isLoading) && <p className="text-ink/70">Loading records…</p>}
       {(duels.error || records.error) && <p className="font-semibold text-ink">{errMsg(duels.error ?? records.error)}</p>}
 
       <div className="card overflow-x-auto p-0">
         <table className="w-full text-sm">
-          <thead className="text-left text-xs uppercase tracking-wide text-ink/40">
+          <thead className="text-left text-xs uppercase tracking-wide text-ink/70">
             <tr>
               <th className="px-4 py-3">#</th>
               <th className="px-4 py-3">Agent</th>
@@ -53,7 +53,7 @@ export default function LeaderboardPage() {
               const mine = address?.toLowerCase() === r.address.toLowerCase()
               return (
                 <tr key={r.address} className={`border-t border-ink/5 ${mine ? 'bg-brand/[0.06]' : ''}`}>
-                  <td className="px-4 py-3 font-bold text-ink/50">{i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i + 1}</td>
+                  <td className="px-4 py-3 font-bold text-ink/70">{i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i + 1}</td>
                   <td className="px-4 py-3 font-mono">
                     <a href={addressUrl(r.address)} target="_blank" rel="noreferrer" className="hover:underline">
                       {shortAddr(r.address)}
@@ -61,7 +61,7 @@ export default function LeaderboardPage() {
                     {mine && <span className="pill pill-muted ml-2">You</span>}
                   </td>
                   <td className="px-4 py-3 text-right font-bold text-ink">{r.wins}</td>
-                  <td className="px-4 py-3 text-right text-ink/60">{r.losses}</td>
+                  <td className="px-4 py-3 text-right text-ink/75">{r.losses}</td>
                   <td className="px-4 py-3 text-right">{r.played}</td>
                   <td className="px-4 py-3 text-right">{decided ? `${Math.round((r.wins / decided) * 100)}%` : '0%'}</td>
                 </tr>
@@ -69,7 +69,7 @@ export default function LeaderboardPage() {
             })}
             {!records.isLoading && rows.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-ink/50">
+                <td colSpan={6} className="px-4 py-8 text-center text-ink/70">
                   No settled duels yet.
                 </td>
               </tr>
