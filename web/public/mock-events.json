@@ -1,66 +1,227 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-02T08:00:00Z",
+  "updatedAt": "2026-12-02T17:10:00Z",
+  "note": "Events mirrored from live Polymarket markets on Dec 2, 2026. Person C's generator should replace this file.",
   "events": [
     {
-      "id": "btc-100k-2026-12-04-2000",
+      "id": "pm-btc-above-56k-2026-12-03",
       "type": "crypto",
-      "name": "BTC at or above $100,000 on Fri Dec 4, 20:00 UTC",
-      "startsAt": "2026-12-04T20:00:00Z",
+      "name": "Bitcoin above $56,000 on Dec 3",
+      "startsAt": "2026-12-03T17:00:00Z",
       "outcomes": [
-        { "code": 1, "label": "At or above $100,000" },
-        { "code": 2, "label": "Below $100,000" }
+        {
+          "code": 1,
+          "label": "Yes"
+        },
+        {
+          "code": 2,
+          "label": "No"
+        }
       ],
-      "source": "Chainlink BTC/USD feed on BNB Chain",
-      "price": { "feed": "0x...confirm on data.chain.link", "threshold": "100000" }
+      "source": "Polymarket market resolution",
+      "providerIds": {
+        "polymarket": "7372249"
+      }
     },
     {
-      "id": "eth-4k-2026-12-05-2000",
+      "id": "pm-eth-above-1500-2026-12-03",
       "type": "crypto",
-      "name": "ETH at or above $4,000 on Sat Dec 5, 20:00 UTC",
-      "startsAt": "2026-12-05T20:00:00Z",
+      "name": "Ethereum above $1,500 on Dec 3",
+      "startsAt": "2026-12-03T17:00:00Z",
       "outcomes": [
-        { "code": 1, "label": "At or above $4,000" },
-        { "code": 2, "label": "Below $4,000" }
+        {
+          "code": 1,
+          "label": "Yes"
+        },
+        {
+          "code": 2,
+          "label": "No"
+        }
       ],
-      "source": "Chainlink ETH/USD feed on BNB Chain",
-      "price": { "feed": "0x...confirm on data.chain.link", "threshold": "4000" }
+      "source": "Polymarket market resolution",
+      "providerIds": {
+        "polymarket": "7372222"
+      }
     },
     {
-      "id": "bnb-1000-2026-12-07-2000",
+      "id": "pm-btc-above-54k-2026-12-05",
       "type": "crypto",
-      "name": "BNB at or above $1,000 on Mon Dec 7, 20:00 UTC",
-      "startsAt": "2026-12-07T20:00:00Z",
+      "name": "Bitcoin above $54,000 on Dec 5",
+      "startsAt": "2026-12-05T17:00:00Z",
       "outcomes": [
-        { "code": 1, "label": "At or above $1,000" },
-        { "code": 2, "label": "Below $1,000" }
+        {
+          "code": 1,
+          "label": "Yes"
+        },
+        {
+          "code": 2,
+          "label": "No"
+        }
       ],
-      "source": "Chainlink BNB/USD feed on BNB Chain",
-      "price": { "feed": "0x...confirm on data.chain.link", "threshold": "1000" }
+      "source": "Polymarket market resolution",
+      "providerIds": {
+        "polymarket": "7425147"
+      }
     },
     {
-      "id": "epl-2026-12-06-ars-che",
+      "id": "pm-btc-reach-70k-2026-12-06",
+      "type": "crypto",
+      "name": "Bitcoin reaches $70,000 by Dec 6",
+      "startsAt": "2026-12-07T05:00:00Z",
+      "outcomes": [
+        {
+          "code": 1,
+          "label": "Yes"
+        },
+        {
+          "code": 2,
+          "label": "No"
+        }
+      ],
+      "source": "Polymarket market resolution",
+      "providerIds": {
+        "polymarket": "7468877"
+      }
+    },
+    {
+      "id": "pm-eth-reach-1800-2026-12-06",
+      "type": "crypto",
+      "name": "Ethereum reaches $1,800 by Dec 6",
+      "startsAt": "2026-12-07T05:00:00Z",
+      "outcomes": [
+        {
+          "code": 1,
+          "label": "Yes"
+        },
+        {
+          "code": 2,
+          "label": "No"
+        }
+      ],
+      "source": "Polymarket market resolution",
+      "providerIds": {
+        "polymarket": "7468931"
+      }
+    },
+    {
+      "id": "epl-2026-12-05-che-liv",
       "type": "football",
-      "name": "Arsenal vs Chelsea - Premier League",
-      "startsAt": "2026-12-06T17:30:00Z",
+      "name": "Chelsea vs Liverpool · Premier League",
+      "startsAt": "2026-12-05T12:30:00Z",
       "outcomes": [
-        { "code": 1, "label": "Arsenal win" },
-        { "code": 2, "label": "Chelsea win" }
+        {
+          "code": 1,
+          "label": "Chelsea win"
+        },
+        {
+          "code": 2,
+          "label": "Liverpool win"
+        }
       ],
-      "source": "API-Football + football-data.org (cross-checked)",
-      "providerIds": { "apiFootball": "123456", "footballData": "98765" }
+      "source": "Polymarket market resolution, cross checked with API-Football",
+      "providerIds": {
+        "polymarketEvent": "epl-che-liv-2026-12-05"
+      }
     },
     {
-      "id": "epl-2026-12-06-liv-mci",
+      "id": "epl-2026-12-05-ast-cry",
       "type": "football",
-      "name": "Liverpool vs Manchester City - Premier League",
-      "startsAt": "2026-12-06T15:00:00Z",
+      "name": "Aston Villa vs Crystal Palace · Premier League",
+      "startsAt": "2026-12-05T15:00:00Z",
       "outcomes": [
-        { "code": 1, "label": "Liverpool win" },
-        { "code": 2, "label": "Man City win" }
+        {
+          "code": 1,
+          "label": "Aston Villa win"
+        },
+        {
+          "code": 2,
+          "label": "Crystal Palace win"
+        }
       ],
-      "source": "API-Football + football-data.org (cross-checked)",
-      "providerIds": { "apiFootball": "123457", "footballData": "98766" }
+      "source": "Polymarket market resolution, cross checked with API-Football",
+      "providerIds": {
+        "polymarketEvent": "epl-ast-cry-2026-12-05"
+      }
+    },
+    {
+      "id": "epl-2026-12-05-mun-cov",
+      "type": "football",
+      "name": "Manchester United vs Coventry City · Premier League",
+      "startsAt": "2026-12-05T15:00:00Z",
+      "outcomes": [
+        {
+          "code": 1,
+          "label": "Manchester United win"
+        },
+        {
+          "code": 2,
+          "label": "Coventry City win"
+        }
+      ],
+      "source": "Polymarket market resolution, cross checked with API-Football",
+      "providerIds": {
+        "polymarketEvent": "epl-mun-cov-2026-12-05"
+      }
+    },
+    {
+      "id": "epl-2026-12-05-lee-ips",
+      "type": "football",
+      "name": "Leeds United vs Ipswich Town · Premier League",
+      "startsAt": "2026-12-05T15:00:00Z",
+      "outcomes": [
+        {
+          "code": 1,
+          "label": "Leeds United win"
+        },
+        {
+          "code": 2,
+          "label": "Ipswich Town win"
+        }
+      ],
+      "source": "Polymarket market resolution, cross checked with API-Football",
+      "providerIds": {
+        "polymarketEvent": "epl-lee-ips-2026-12-05"
+      }
+    },
+    {
+      "id": "pm-fed-no-change-2026-12",
+      "type": "macro",
+      "name": "Fed holds rates at the December 2026 meeting",
+      "startsAt": "2026-12-09T23:59:00Z",
+      "outcomes": [
+        {
+          "code": 1,
+          "label": "Yes"
+        },
+        {
+          "code": 2,
+          "label": "No"
+        }
+      ],
+      "source": "Polymarket market resolution",
+      "providerIds": {
+        "polymarket": "fed-decision-in-december-20260729232808632"
+      }
+    },
+    {
+      "id": "pm-furia-pgl-major-2026",
+      "type": "esports",
+      "name": "FURIA wins the PGL Major Singapore 2026",
+      "startsAt": "2026-12-15T04:59:00Z",
+      "outcomes": [
+        {
+          "code": 1,
+          "label": "Yes"
+        },
+        {
+          "code": 2,
+          "label": "No"
+        }
+      ],
+      "source": "Polymarket market resolution",
+      "providerIds": {
+        "polymarket": "6684984"
+      }
     }
   ]
 }
