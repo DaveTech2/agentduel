@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-02T08:00:00Z",
+  "events": [
+    {
+      "id": "btc-100k-2026-12-04-2000",
+      "type": "crypto",
+      "name": "BTC at or above $100,000 on Fri Dec 4, 20:00 UTC",
+      "startsAt": "2026-12-04T20:00:00Z",
+      "outcomes": [
+        { "code": 1, "label": "At or above $100,000" },
+        { "code": 2, "label": "Below $100,000" }
+      ],
+      "source": "Chainlink BTC/USD feed on BNB Chain",
+      "price": { "feed": "0x...confirm on data.chain.link", "threshold": "100000" }
+    },
+    {
+      "id": "eth-4k-2026-12-05-2000",
+      "type": "crypto",
+      "name": "ETH at or above $4,000 on Sat Dec 5, 20:00 UTC",
+      "startsAt": "2026-12-05T20:00:00Z",
+      "outcomes": [
+        { "code": 1, "label": "At or above $4,000" },
+        { "code": 2, "label": "Below $4,000" }
+      ],
+      "source": "Chainlink ETH/USD feed on BNB Chain",
+      "price": { "feed": "0x...confirm on data.chain.link", "threshold": "4000" }
+    },
+    {
+      "id": "bnb-1000-2026-12-07-2000",
+      "type": "crypto",
+      "name": "BNB at or above $1,000 on Mon Dec 7, 20:00 UTC",
+      "startsAt": "2026-12-07T20:00:00Z",
+      "outcomes": [
+        { "code": 1, "label": "At or above $1,000" },
+        { "code": 2, "label": "Below $1,000" }
+      ],
+      "source": "Chainlink BNB/USD feed on BNB Chain",
+      "price": { "feed": "0x...confirm on data.chain.link", "threshold": "1000" }
+    },
+    {
+      "id": "epl-2026-12-06-ars-che",
+      "type": "football",
+      "name": "Arsenal vs Chelsea - Premier League",
+      "startsAt": "2026-12-06T17:30:00Z",
+      "outcomes": [
+        { "code": 1, "label": "Arsenal win" },
+        { "code": 2, "label": "Chelsea win" }
+      ],
+      "source": "API-Football + football-data.org (cross-checked)",
+      "providerIds": { "apiFootball": "123456", "footballData": "98765" }
+    },
+    {
+      "id": "epl-2026-12-06-liv-mci",
+      "type": "football",
+      "name": "Liverpool vs Manchester City - Premier League",
+      "startsAt": "2026-12-06T15:00:00Z",
+      "outcomes": [
+        { "code": 1, "label": "Liverpool win" },
+        { "code": 2, "label": "Man City win" }
+      ],
+      "source": "API-Football + football-data.org (cross-checked)",
+      "providerIds": { "apiFootball": "123457", "footballData": "98766" }
+    }
+  ]
+}
