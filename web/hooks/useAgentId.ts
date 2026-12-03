@@ -22,5 +22,6 @@ export function useAgentId() {
     isLoading: q.isLoading,
     hasAgentId: (q.data ?? 0n) > 0n,
     error: q.error,
+    refetch: q.refetch,
   }
 }
