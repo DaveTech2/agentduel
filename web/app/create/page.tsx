@@ -13,7 +13,7 @@ import { STEP_LABEL, useStakeTx } from '@/hooks/useStakeTx'
 import { agentDuelAbi } from '@/lib/abi'
 import { eventIdOf, TYPE_LABEL, useCatalog, type CatalogEvent, type EventType } from '@/lib/catalog'
 import { DEFAULT_DEADLINE_BUFFER_MIN, DUEL_ADDRESS, PREVIEW, STAKE_CAPS } from '@/lib/config'
-import { fmtCountdown, fmtDate, shortAddr, toLocalInput } from '@/lib/format'
+import { fmtAmount, fmtCountdown, fmtDate, shortAddr, toLocalInput } from '@/lib/format'
 import { TOKENS, type Token } from '@/lib/tokens'
 
 function duelIdFromReceipt(receipt: TransactionReceipt): bigint | null {
@@ -56,6 +56,16 @@ export default function CreatePage() {
   })
   const decimals = token.native ? 18 : chainDecimals ?? token.decimals
 
+  // Contract minimum: $1 per player (BNB priced live from Chainlink).
+  const { data: minStake } = useReadContract({
+    address: DUEL_ADDRESS,
+    abi: agentDuelAbi,
+    functionName: 'minStake',
+    args: [token.address],
+    chainId: bsc.id,
+    query: { enabled: !PREVIEW, staleTime: 60_000 },
+  })
+
   const upcoming = useMemo(
     () =>
       (catalog.data?.events ?? []).filter(
@@ -64,7 +74,9 @@ export default function CreatePage() {
     [catalog.data, now],
   )
   const types = Array.from(new Set(upcoming.map((e) => e.type)))
-  const shown = typeFilter === 'all' ? upcoming : upcoming.filter((e) => e.type === typeFilter)
+  // If the chosen category has no upcoming events left, fall back to All.
+  const activeFilter = typeFilter !== 'all' && types.includes(typeFilter) ? typeFilter : 'all'
+  const shown = activeFilter === 'all' ? upcoming : upcoming.filter((e) => e.type === activeFilter)
 
   function pickEvent(e: CatalogEvent) {
     setEvent(e)
@@ -88,6 +100,8 @@ export default function CreatePage() {
   if (event && outcome === null) errors.push('Pick the outcome you back.')
   if (stake && !amount) errors.push('Enter a valid stake.')
   if (amount && Number(stake) > cap) errors.push(`Launch cap is ${cap} ${token.symbol} per duel.`)
+  if (amount && minStake !== undefined && amount < minStake)
+    errors.push(`Minimum stake is $1 (${fmtAmount(minStake, decimals)} ${token.symbol}).`)
   if (event && deadline && deadlineMs <= Date.now() + 60_000) errors.push('Accept deadline must be in the future.')
   if (event && deadline && deadlineMs > startMs) errors.push('Accept deadline must be before the event starts.')
   if (opponent && !isAddress(opponent)) errors.push('Opponent address is not valid.')
@@ -100,19 +114,34 @@ export default function CreatePage() {
     setShowTerms(false)
     if (!event || outcome === null || !amount) return
     const opp: Address = opponent && isAddress(opponent) ? (opponent as Address) : zeroAddress
+    const acceptBy = BigInt(Math.floor(deadlineMs / 1000))
+    const startSec = BigInt(Math.floor(startMs / 1000))
+    const value = token.native ? amount! : undefined
+    const price = event.price
     const receipt = await tx.run(token.address, amount, () =>
-      tx.writeContractAsync({
-        address: DUEL_ADDRESS!,
-        abi: agentDuelAbi,
-        functionName: 'createDuel',
-        args: [eventIdOf(event.id), outcome, token.address, amount!, BigInt(Math.floor(deadlineMs / 1000)), opp],
-        value: token.native ? amount! : undefined,
-        chainId: bsc.id,
-      }),
+      price && isAddress(price.feed)
+        ? // Price events settle trustlessly from Chainlink: feed + threshold are stored in the duel.
+          tx.writeContractAsync({
+            address: DUEL_ADDRESS!,
+            abi: agentDuelAbi,
+            functionName: 'createPriceDuel',
+            args: [eventIdOf(event.id), price.feed as Address, parseUnits(String(price.threshold), 8), startSec, outcome, token.address, amount!, acceptBy, opp],
+            value,
+            chainId: bsc.id,
+          })
+        : tx.writeContractAsync({
+            address: DUEL_ADDRESS!,
+            abi: agentDuelAbi,
+            functionName: 'createDuel',
+            args: [eventIdOf(event.id), outcome, token.address, amount!, acceptBy, startSec, opp],
+            value,
+            chainId: bsc.id,
+          }),
     )
     if (receipt) {
       const id = duelIdFromReceipt(receipt)
-      if (id !== null) router.push(`/duel/${id}?created=1`)
+      // Created on-chain either way; if the id can't be read from the logs, the lobby still lists it.
+      router.push(id !== null ? `/duel/${id}?created=1` : '/lobby')
     }
   }
 
@@ -136,7 +165,7 @@ export default function CreatePage() {
         <h2 className="eyebrow">01 / 03 · Pick an event</h2>
         <div className="flex flex-wrap gap-2">
           {(['all', ...types] as const).map((t) => (
-            <button key={t} className={`chip ${typeFilter === t ? 'chip-on' : ''}`} onClick={() => setTypeFilter(t)}>
+            <button key={t} className={`chip ${activeFilter === t ? 'chip-on' : ''}`} onClick={() => setTypeFilter(t)}>
               {t === 'all' ? 'All' : TYPE_LABEL[t]}
             </button>
           ))}
@@ -277,7 +306,7 @@ export default function CreatePage() {
               <b>
                 {stake} {token.symbol}
               </b>
-              . If you win you receive {stake ? Number(stake) * 2 : 0} {token.symbol}.
+              . If you win you receive {amount ? fmtAmount(amount * 2n, decimals) : '0'} {token.symbol}.
             </p>
             <p className="text-ink/60">
               {opponent ? `Only ${shortAddr(opponent)} can accept.` : 'Anyone with an Agent ID can accept.'} Accepting
